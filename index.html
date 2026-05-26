@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ERP Sales — Relationship Diagram</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f12;
+  --surface: #161920;
+  --surface2: #1e222b;
+  --border: #2a2f3a;
+  --border2: #343b49;
+  --text: #e8eaf0;
+  --text2: #8b93a8;
+  --text3: #555f78;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'IBM Plex Sans', sans-serif;
+  --green: #1D9E75;
+  --green-light: #9FE1CB;
+  --green-mid: #5DCAA5;
+  --green-dark: #085041;
+  --green-border: #1D9E75;
+  --purple: #534AB7;
+  --purple-light: #CECBF6;
+  --purple-mid: #AFA9EC;
+  --purple-dark: #26215C;
+  --purple-border: #7F77DD;
+  --blue: #185FA5;
+  --blue-light: #B5D4F4;
+  --blue-mid: #85B7EB;
+  --blue-dark: #0C447C;
+  --blue-border: #85B7EB;
+  --amber: #BA7517;
+  --amber-light: #FAC775;
+  --amber-mid: #EF9F27;
+  --amber-dark: #633806;
+  --amber-border: #EF9F27;
+  --coral: #993C1D;
+  --coral-light: #F5C4B3;
+  --coral-mid: #F0997B;
+  --coral-dark: #4A1B0C;
+  --coral-border: #F0997B;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  padding: 2rem;
+}
+h1 {
+  font-size: 22px;
+  font-weight: 300;
+  color: var(--text);
+  margin-bottom: 4px;
+  letter-spacing: -0.02em;
+}
+h1 span { color: #3ecf8e; font-weight: 500; }
+.subtitle {
+  font-size: 12px;
+  color: var(--text3);
+  font-family: var(--mono);
+  margin-bottom: 1.5rem;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 1rem;
+  align-items: center;
+}
+.fbtn {
+  padding: 4px 12px;
+  font-size: 12px;
+  font-family: var(--sans);
+  border: 0.5px solid var(--border2);
+  border-radius: 14px;
+  cursor: pointer;
+  background: none;
+  color: var(--text2);
+  transition: all 0.15s;
+}
+.fbtn:hover { color: var(--text); border-color: #555f78; }
+.fbtn.active { background: var(--surface2); color: var(--text); border-color: #8b93a8; }
+.divider { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+.reset-btn {
+  padding: 4px 12px;
+  font-size: 12px;
+  font-family: var(--sans);
+  border: 0.5px solid var(--border2);
+  border-radius: 14px;
+  cursor: pointer;
+  background: none;
+  color: var(--text3);
+  margin-left: auto;
+  transition: all 0.15s;
+}
+.reset-btn:hover { color: var(--text2); }
+.diagram-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  overflow-x: auto;
+}
+svg { display: block; width: 100%; max-width: 900px; margin: 0 auto; }
+
+/* Node interaction */
+.node-g { cursor: pointer; }
+.node-g rect { transition: opacity 0.15s, filter 0.15s; }
+.node-g:hover rect { filter: brightness(1.15); }
+.node-g.dimmed { opacity: 0.12; pointer-events: none; }
+.node-g.dimmed text { opacity: 0.12; }
+.node-g.active rect { filter: brightness(1.25); }
+.rel-line { transition: opacity 0.15s; }
+.rel-line.dimmed { opacity: 0.05; }
+
+/* Tooltip */
+.tooltip {
+  position: fixed;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--text);
+  max-width: 280px;
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0;
+  transition: opacity 0.12s;
+  line-height: 1.6;
+}
+.tooltip.visible { opacity: 1; }
+.tooltip .tt-title { font-weight: 500; color: var(--text); margin-bottom: 4px; font-family: var(--mono); font-size: 12px; }
+.tooltip .tt-type { font-size: 11px; margin-bottom: 6px; }
+.tooltip .tt-row { font-size: 12px; color: var(--text2); }
+.tooltip .tt-row span { color: var(--text); }
+
+/* Info bar */
+.info-bar {
+  margin-top: 0.75rem;
+  font-size: 12px;
+  color: var(--text3);
+  font-family: var(--mono);
+  min-height: 18px;
+}
+
+/* Legend */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text2);
+  align-items: center;
+}
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.legend-swatch { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+.legend-line { width: 24px; height: 1.5px; flex-shrink: 0; }
+.legend-line.dashed { background: repeating-linear-gradient(90deg, #5F5E5A 0 4px, transparent 4px 7px); }
+</style>
+</head>
+<body>
+
+<h1>ERP Sales &mdash; <span>Relationship Diagram</span></h1>
+<p class="subtitle">TalkingRain Beverage Company &nbsp;·&nbsp; 19 tables &nbsp;·&nbsp; 21 relationships &nbsp;·&nbsp; Click any table to explore</p>
+
+<div class="controls">
+  <button class="fbtn active" onclick="filterType('all',this)">All</button>
+  <button class="fbtn" onclick="filterType('fact',this)">Fact</button>
+  <button class="fbtn" onclick="filterType('dimension',this)">Dimension</button>
+  <button class="fbtn" onclick="filterType('date',this)">Date</button>
+  <button class="fbtn" onclick="filterType('bridge',this)">Bridge</button>
+  <button class="fbtn" onclick="filterType('support',this)">Support</button>
+  <div class="divider"></div>
+  <button class="reset-btn" onclick="resetAll()">Reset</button>
+</div>
+
+<div class="diagram-wrap">
+<svg viewBox="0 0 900 660" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+</defs>
+
+<!-- Support section label -->
+<text x="680" y="68" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10" font-weight="600" letter-spacing="0.08em" fill="#444441">DISCONNECTED / SUPPORT</text>
+<line x1="574" y1="74" x2="786" y2="74" stroke="#2a2f3a" stroke-width="0.5" stroke-dasharray="3 3"/>
+
+<!-- ── RELATIONSHIP LINES ── -->
+<!-- Sales → Dates (active) -->
+<line id="r0" class="rel-line" x1="330" y1="215" x2="238" y2="148" stroke="#1D9E75" stroke-width="1.5" fill="none" marker-end="url(#arr)" opacity="0.8"/>
+<!-- Sales → Dates (inactive) -->
+<line id="r1" class="rel-line" x1="337" y1="213" x2="244" y2="148" stroke="#5F5E5A" stroke-width="1" stroke-dasharray="5 3" fill="none" marker-end="url(#arr)" opacity="0.6"/>
+<!-- Sales → Dates-Entry -->
+<line id="r2" class="rel-line" x1="322" y1="212" x2="178" y2="198" stroke="#1D9E75" stroke-width="1.5" fill="none" marker-end="url(#arr)" opacity="0.8"/>
+<!-- Sales → Dates-Shipment -->
+<line id="r3" class="rel-line" x1="318" y1="217" x2="162" y2="266" stroke="#1D9E75" stroke-width="1.5" fill="none" marker-end="url(#arr)" opacity="0.8"/>
+<!-- Sales → Dates-Req Delivery -->
+<line id="r4" class="rel-line" x1="315" y1="222" x2="155" y2="330" stroke="#1D9E75" stroke-width="1.5" fill="none" marker-end="url(#arr)" opacity="0.8"/>
+<!-- Sales → Items -->
+<line id="r5" class="rel-line" x1="328" y1="232" x2="245" y2="312" stroke="#1D9E75" stroke-width="1.5" fill="none" marker-end="url(#arr)" opacity="0.8"/>
+<!-- Sales → Locations -->
+<line id="r6" class="rel-line" x1="320" y1="233" x2="208" y2="328" stroke="#1D9E75" stroke-width="1.5" fill="none" marker-end="url(#arr)" opacity="0.8"/>
+<!-- Sales → Customers -->
+<line id="r7" class="rel-line" x1="325" y1="238" x2="240" y2="428" stroke="#1D9E75" stroke-width="1.5" fill="none" marker-end="url(#arr)" opacity="0.8"/>
+<!-- Sales → Sales Zones -->
+<line id="r8" class="rel-line" x1="320" y1="240" x2="220" y2="520" stroke="#1D9E75" stroke-width="1.5" fill="none" marker-end="url(#arr)" opacity="0.8"/>
+<!-- Sales → Sales Order Bridge -->
+<path id="r9" class="rel-line" d="M382 234 Q432 278 462 318" stroke="#1D9E75" stroke-width="1.5" fill="none" marker-end="url(#arr)" opacity="0.8"/>
+<!-- Sales → Ship To Address -->
+<line id="r10" class="rel-line" x1="386" y1="232" x2="572" y2="428" stroke="#1D9E75" stroke-width="1.5" fill="none" marker-end="url(#arr)" opacity="0.8"/>
+<!-- Budget → Customers -->
+<line id="r11" class="rel-line" x1="318" y1="515" x2="262" y2="452" stroke="#BA7517" stroke-width="1.5" fill="none" marker-end="url(#arr)" opacity="0.8"/>
+<!-- Budget → Sales Zones -->
+<line id="r12" class="rel-line" x1="304" y1="520" x2="258" y2="520" stroke="#BA7517" stroke-width="1.5" fill="none" marker-end="url(#arr)" opacity="0.8"/>
+<!-- Budget → Month Start Bridge -->
+<line id="r13" class="rel-line" x1="326" y1="510" x2="468" y2="502" stroke="#BA7517" stroke-width="1.5" fill="none" marker-end="url(#arr)" opacity="0.8"/>
+<!-- Dates → Month Start Bridge (bidirectional) -->
+<line id="r14" class="rel-line" x1="256" y1="142" x2="478" y2="492" stroke="#534AB7" stroke-width="1.5" fill="none" marker-end="url(#arr)" marker-start="url(#arr)" opacity="0.8"/>
+<!-- OTIF → Dates -->
+<line id="r15" class="rel-line" x1="468" y1="208" x2="274" y2="142" stroke="#185FA5" stroke-width="1.5" fill="none" marker-end="url(#arr)" opacity="0.8"/>
+<!-- OTIF → Items -->
+<line id="r16" class="rel-line" x1="456" y1="228" x2="308" y2="318" stroke="#185FA5" stroke-width="1.5" fill="none" marker-end="url(#arr)" opacity="0.8"/>
+<!-- OTIF → Locations -->
+<line id="r17" class="rel-line" x1="452" y1="232" x2="278" y2="334" stroke="#185FA5" stroke-width="1.5" fill="none" marker-end="url(#arr)" opacity="0.8"/>
+<!-- OTIF → Sales Order Bridge -->
+<line id="r18" class="rel-line" x1="480" y1="242" x2="482" y2="320" stroke="#185FA5" stroke-width="1.5" fill="none" marker-end="url(#arr)" opacity="0.8"/>
+<!-- OTIF → Customers -->
+<line id="r19" class="rel-line" x1="462" y1="242" x2="284" y2="428" stroke="#185FA5" stroke-width="1.5" fill="none" marker-end="url(#arr)" opacity="0.8"/>
+<!-- OTIF → Sales Zones -->
+<line id="r20" class="rel-line" x1="458" y1="244" x2="262" y2="518" stroke="#185FA5" stroke-width="1.5" fill="none" marker-end="url(#arr)" opacity="0.8"/>
+
+<!-- ── NODES ── -->
+<!-- FACT: Sales -->
+<g class="node-g" id="n-Sales" data-type="fact"
+   data-rels="r0,r1,r2,r3,r4,r5,r6,r7,r8,r9,r10"
+   data-title="Sales" data-typelabel="Fact table"
+   data-info="45 columns · 0 measures" data-detail="Central fact table. Links to all date, dimension, and bridge tables. Active relationship to Dates uses Accounting Date."
+   onclick="onNodeClick(this)" onmouseenter="showTip(event,this)" onmouseleave="hideTip()">
+  <rect x="322" y="200" width="114" height="54" rx="7" fill="#085041" stroke="#1D9E75" stroke-width="1.2"/>
+  <text x="379" y="222" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="14" font-weight="500" fill="#9FE1CB">Sales</text>
+  <text x="379" y="241" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="11" fill="#5DCAA5">45 cols · fact</text>
+</g>
+
+<!-- FACT: OTIF -->
+<g class="node-g" id="n-OTIF" data-type="fact"
+   data-rels="r15,r16,r17,r18,r19,r20"
+   data-title="OTIF" data-typelabel="Fact table"
+   data-info="31 columns · 23 measures" data-detail="On-Time-In-Full delivery performance. Parallel fact table sharing Customers, Items, Locations, Sales Zones with Sales. Linked via Sales Order Bridge."
+   onclick="onNodeClick(this)" onmouseenter="showTip(event,this)" onmouseleave="hideTip()">
+  <rect x="440" y="200" width="114" height="54" rx="7" fill="#085041" stroke="#1D9E75" stroke-width="1.2"/>
+  <text x="497" y="222" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="14" font-weight="500" fill="#9FE1CB">OTIF</text>
+  <text x="497" y="241" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="11" fill="#5DCAA5">31 cols · 23 meas</text>
+</g>
+
+<!-- FACT: Budget -->
+<g class="node-g" id="n-Budget" data-type="fact"
+   data-rels="r11,r12,r13"
+   data-title="Budget" data-typelabel="Fact table"
+   data-info="7 columns · 0 measures" data-detail="Monthly budget data by customer and state. Connects to Customers, Sales Zones, and Month Start Bridge for date alignment."
+   onclick="onNodeClick(this)" onmouseenter="showTip(event,this)" onmouseleave="hideTip()">
+  <rect x="308" y="500" width="104" height="48" rx="7" fill="#633806" stroke="#EF9F27" stroke-width="1.2"/>
+  <text x="360" y="520" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="14" font-weight="500" fill="#FAC775">Budget</text>
+  <text x="360" y="538" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="11" fill="#EF9F27">7 cols · fact</text>
+</g>
+
+<!-- DIM: Customers -->
+<g class="node-g" id="n-Customers" data-type="dimension"
+   data-rels="r7,r11,r19"
+   data-title="Customers" data-typelabel="Dimension"
+   data-info="29 columns" data-detail="Customer master data including name, group, region, payment terms, and contact info. Connected from Sales, OTIF, and Budget."
+   onclick="onNodeClick(this)" onmouseenter="showTip(event,this)" onmouseleave="hideTip()">
+  <rect x="180" y="418" width="120" height="48" rx="7" fill="#26215C" stroke="#7F77DD" stroke-width="1.2"/>
+  <text x="240" y="438" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="13" font-weight="500" fill="#CECBF6">Customers</text>
+  <text x="240" y="456" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="11" fill="#AFA9EC">29 cols</text>
+</g>
+
+<!-- DIM: Items -->
+<g class="node-g" id="n-Items" data-type="dimension"
+   data-rels="r5,r16"
+   data-title="Items" data-typelabel="Dimension"
+   data-info="37 columns" data-detail="Product catalog including product line, flavor, pack type, UPC, weight, and lifecycle status. Joined by Product Number from Sales and OTIF."
+   onclick="onNodeClick(this)" onmouseenter="showTip(event,this)" onmouseleave="hideTip()">
+  <rect x="198" y="308" width="104" height="48" rx="7" fill="#26215C" stroke="#7F77DD" stroke-width="1.2"/>
+  <text x="250" y="328" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="14" font-weight="500" fill="#CECBF6">Items</text>
+  <text x="250" y="346" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="11" fill="#AFA9EC">37 cols</text>
+</g>
+
+<!-- DIM: Locations -->
+<g class="node-g" id="n-Locations" data-type="dimension"
+   data-rels="r6,r17"
+   data-title="Locations" data-typelabel="Dimension"
+   data-info="12 columns" data-detail="Warehouse and shipping location data. Joined via Warehouse ID from Sales and OTIF."
+   onclick="onNodeClick(this)" onmouseenter="showTip(event,this)" onmouseleave="hideTip()">
+  <rect x="156" y="322" width="110" height="48" rx="7" fill="#26215C" stroke="#7F77DD" stroke-width="1.2"/>
+  <text x="211" y="342" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="13" font-weight="500" fill="#CECBF6">Locations</text>
+  <text x="211" y="360" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="11" fill="#AFA9EC">12 cols</text>
+</g>
+
+<!-- DIM: Sales Zones -->
+<g class="node-g" id="n-SalesZones" data-type="dimension"
+   data-rels="r8,r12,r20"
+   data-title="Sales Zones" data-typelabel="Dimension"
+   data-info="9 columns" data-detail="Territory hierarchy: Customer State → Sales Zone → Subregion → Business Unit. Connected from Sales, OTIF, and Budget."
+   onclick="onNodeClick(this)" onmouseenter="showTip(event,this)" onmouseleave="hideTip()">
+  <rect x="158" y="500" width="116" height="48" rx="7" fill="#26215C" stroke="#7F77DD" stroke-width="1.2"/>
+  <text x="216" y="520" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="13" font-weight="500" fill="#CECBF6">Sales Zones</text>
+  <text x="216" y="538" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="11" fill="#AFA9EC">9 cols</text>
+</g>
+
+<!-- DIM: Ship To Address -->
+<g class="node-g" id="n-ShipToAddress" data-type="dimension"
+   data-rels="r10"
+   data-title="Ship To Address" data-typelabel="Dimension"
+   data-info="8 columns" data-detail="Ship-to location details including name, street, city, state, zip. Joined from Sales via Customer Location Key."
+   onclick="onNodeClick(this)" onmouseenter="showTip(event,this)" onmouseleave="hideTip()">
+  <rect x="530" y="418" width="136" height="48" rx="7" fill="#26215C" stroke="#7F77DD" stroke-width="1.2"/>
+  <text x="598" y="438" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="13" font-weight="500" fill="#CECBF6">Ship To Address</text>
+  <text x="598" y="456" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="11" fill="#AFA9EC">8 cols</text>
+</g>
+
+<!-- DATE: Dates -->
+<g class="node-g" id="n-Dates" data-type="date"
+   data-rels="r0,r1,r14,r15"
+   data-title="Dates" data-typelabel="Date table (primary)"
+   data-info="31 columns" data-detail="Primary date dimension. Active relationship to Sales via Accounting Date. Inactive relationship via Order Date (use USERELATIONSHIP). Bidirectional filter to Month Start Bridge."
+   onclick="onNodeClick(this)" onmouseenter="showTip(event,this)" onmouseleave="hideTip()">
+  <rect x="184" y="106" width="104" height="48" rx="7" fill="#0C447C" stroke="#85B7EB" stroke-width="1.2"/>
+  <text x="236" y="126" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="14" font-weight="500" fill="#B5D4F4">Dates</text>
+  <text x="236" y="144" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="11" fill="#85B7EB">31 cols</text>
+</g>
+
+<!-- DATE: Dates-Entry -->
+<g class="node-g" id="n-DatesEntry" data-type="date"
+   data-rels="r2"
+   data-title="Dates-Entry" data-typelabel="Date table"
+   data-info="10 columns" data-detail="Order entry date dimension. Linked to Sales via Order Date. Used for entered-today and entered-this-month sales analysis."
+   onclick="onNodeClick(this)" onmouseenter="showTip(event,this)" onmouseleave="hideTip()">
+  <rect x="62" y="174" width="118" height="48" rx="7" fill="#0C447C" stroke="#85B7EB" stroke-width="1.2"/>
+  <text x="121" y="194" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="13" font-weight="500" fill="#B5D4F4">Dates-Entry</text>
+  <text x="121" y="212" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="11" fill="#85B7EB">10 cols</text>
+</g>
+
+<!-- DATE: Dates-Shipment -->
+<g class="node-g" id="n-DatesShipment" data-type="date"
+   data-rels="r3"
+   data-title="Dates-Shipment" data-typelabel="Date table"
+   data-info="3 columns" data-detail="Shipment date dimension. Linked to Sales via Shipment Date for shipment-date analysis."
+   onclick="onNodeClick(this)" onmouseenter="showTip(event,this)" onmouseleave="hideTip()">
+  <rect x="40" y="246" width="132" height="48" rx="7" fill="#0C447C" stroke="#85B7EB" stroke-width="1.2"/>
+  <text x="106" y="266" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="12" font-weight="500" fill="#B5D4F4">Dates-Shipment</text>
+  <text x="106" y="284" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="11" fill="#85B7EB">3 cols</text>
+</g>
+
+<!-- DATE: Dates-Req Delivery -->
+<g class="node-g" id="n-DatesReqDelivery" data-type="date"
+   data-rels="r4"
+   data-title="Dates-Requested Delivery" data-typelabel="Date table"
+   data-info="3 columns" data-detail="Requested delivery date dimension. Linked to Sales via Requested Delivery Date."
+   onclick="onNodeClick(this)" onmouseenter="showTip(event,this)" onmouseleave="hideTip()">
+  <rect x="22" y="318" width="142" height="48" rx="7" fill="#0C447C" stroke="#85B7EB" stroke-width="1.2"/>
+  <text x="93" y="337" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="11" font-weight="500" fill="#B5D4F4">Dates-Req Delivery</text>
+  <text x="93" y="355" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="11" fill="#85B7EB">3 cols</text>
+</g>
+
+<!-- BRIDGE: Sales Order Bridge -->
+<g class="node-g" id="n-SalesOrderBridge" data-type="bridge"
+   data-rels="r9,r18"
+   data-title="Sales Order Bridge" data-typelabel="Bridge table"
+   data-info="1 column" data-detail="Bridges Sales and OTIF via Order Number, enabling cross-fact-table analysis of the same orders."
+   onclick="onNodeClick(this)" onmouseenter="showTip(event,this)" onmouseleave="hideTip()">
+  <rect x="440" y="318" width="136" height="48" rx="7" fill="#4A1B0C" stroke="#F0997B" stroke-width="1.2"/>
+  <text x="508" y="338" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="12" font-weight="500" fill="#F5C4B3">Sales Order Bridge</text>
+  <text x="508" y="356" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="11" fill="#F0997B">1 col · links Sales↔OTIF</text>
+</g>
+
+<!-- BRIDGE: Month Start Bridge -->
+<g class="node-g" id="n-MonthStartBridge" data-type="bridge"
+   data-rels="r13,r14"
+   data-title="Month Start Bridge" data-typelabel="Bridge table"
+   data-info="1 column · bidirectional filter" data-detail="Connects Budget (monthly grain) to Dates (daily grain) via Month Start. Bidirectional filter allows date slicers to filter Budget data."
+   onclick="onNodeClick(this)" onmouseenter="showTip(event,this)" onmouseleave="hideTip()">
+  <rect x="468" y="486" width="144" height="48" rx="7" fill="#4A1B0C" stroke="#F0997B" stroke-width="1.2"/>
+  <text x="540" y="506" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="12" font-weight="500" fill="#F5C4B3">Month Start Bridge</text>
+  <text x="540" y="524" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="11" fill="#F0997B">1 col · ↔ bidir</text>
+</g>
+
+<!-- SUPPORT: disconnected tables -->
+<g class="node-g" id="n-MeasureSelector" data-type="support"
+   data-rels="" data-title="Measure Selector" data-typelabel="Disconnected slicer"
+   data-info="2 columns" data-detail="Slicer table with options: Case Qty, 12-Pk Equivalent, Revenue. Drives the Selected Measure toggle pattern across all key measures."
+   onclick="onNodeClick(this)" onmouseenter="showTip(event,this)" onmouseleave="hideTip()">
+  <rect x="574" y="88" width="150" height="38" rx="5" fill="#1e222b" stroke="#343b49" stroke-width="0.8"/>
+  <text x="649" y="107" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="12" font-weight="500" fill="#B4B2A9">Measure Selector</text>
+</g>
+
+<g class="node-g" id="n-TimeSeriesSelector" data-type="support"
+   data-rels="" data-title="Time Series Selector" data-typelabel="Disconnected slicer"
+   data-info="1 column" data-detail="Slicer table with options: Monthly, Cumulative. Drives the Selected Time Series toggle across (TS) measures."
+   onclick="onNodeClick(this)" onmouseenter="showTip(event,this)" onmouseleave="hideTip()">
+  <rect x="574" y="136" width="156" height="38" rx="5" fill="#1e222b" stroke="#343b49" stroke-width="0.8"/>
+  <text x="652" y="155" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="12" font-weight="500" fill="#B4B2A9">Time Series Selector</text>
+</g>
+
+<g class="node-g" id="n-VisualControl" data-type="support"
+   data-rels="" data-title="VisualControl" data-typelabel="UI control table"
+   data-info="1 column (HideBudget)" data-detail="Contains the HideBudget flag. When true and Selected Measure is Revenue, the Budget measure returns BLANK() to hide budget visuals."
+   onclick="onNodeClick(this)" onmouseenter="showTip(event,this)" onmouseleave="hideTip()">
+  <rect x="574" y="184" width="124" height="38" rx="5" fill="#1e222b" stroke="#343b49" stroke-width="0.8"/>
+  <text x="636" y="203" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="12" font-weight="500" fill="#B4B2A9">VisualControl</text>
+</g>
+
+<g class="node-g" id="n-LastRefresh" data-type="support"
+   data-rels="" data-title="Last Refresh" data-typelabel="Utility table"
+   data-info="1 column (Date Last Refreshed)" data-detail="Single-row table storing the last data refresh timestamp. Used by the Last Refresh: measure to display refresh time in reports."
+   onclick="onNodeClick(this)" onmouseenter="showTip(event,this)" onmouseleave="hideTip()">
+  <rect x="574" y="232" width="114" height="38" rx="5" fill="#1e222b" stroke="#343b49" stroke-width="0.8"/>
+  <text x="631" y="251" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="12" font-weight="500" fill="#B4B2A9">Last Refresh</text>
+</g>
+
+<g class="node-g" id="n-Measures" data-type="support"
+   data-rels="" data-title="_Measures" data-typelabel="Measure table"
+   data-info="82 calculated measures" data-detail="Calculated-table placeholder holding all 82 model-level measures, organized into display folders: 01 Sales, 01 Budget, 02 Measure Toggle, 03 Cumulative, 04 Time Series Toggle, 05 Entered Sales, 08 Selected Values, 09 Other."
+   onclick="onNodeClick(this)" onmouseenter="showTip(event,this)" onmouseleave="hideTip()">
+  <rect x="574" y="280" width="112" height="38" rx="5" fill="#1e222b" stroke="#343b49" stroke-width="0.8"/>
+  <text x="630" y="299" text-anchor="middle" dominant-baseline="central" font-family="IBM Plex Sans,sans-serif" font-size="12" font-weight="500" fill="#B4B2A9">_Measures</text>
+</g>
+<text x="630" y="328" text-anchor="middle" font-family="IBM Plex Sans,sans-serif" font-size="11" fill="#3d3b36">82 calculated measures</text>
+
+</svg>
+</div>
+
+<div class="info-bar" id="info-bar">Click any table to highlight its relationships &nbsp;·&nbsp; Hover for details</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-swatch" style="background:#085041;border:1px solid #1D9E75"></div>Fact table</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:#26215C;border:1px solid #7F77DD"></div>Dimension</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:#0C447C;border:1px solid #85B7EB"></div>Date table</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:#4A1B0C;border:1px solid #F0997B"></div>Bridge table</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:#1e222b;border:1px solid #343b49"></div>Support / UI</div>
+  <div class="legend-item"><div class="legend-line" style="background:#5F5E5A;height:1.5px"></div>Active relationship</div>
+  <div class="legend-item"><div class="legend-line dashed"></div>Inactive</div>
+  <div class="legend-item" style="color:#534AB7;font-weight:500">↔</div><div style="font-size:12px;color:var(--text2);margin-left:-10px">Bidirectional</div>
+</div>
+
+<div id="tooltip" class="tooltip"></div>
+
+<script>
+let activeNode = null;
+const allNodes = document.querySelectorAll('.node-g');
+const allLines = document.querySelectorAll('.rel-line');
+const tooltip = document.getElementById('tooltip');
+let tipTimeout;
+
+function onNodeClick(el) {
+  const id = el.id.replace('n-', '');
+  if (activeNode === id) { resetAll(); return; }
+  activeNode = id;
+  const relIds = (el.dataset.rels || '').split(',').filter(Boolean);
+  allNodes.forEach(n => n.classList.add('dimmed'));
+  allLines.forEach(l => l.classList.add('dimmed'));
+  el.classList.remove('dimmed');
+  el.classList.add('active');
+  relIds.forEach(rid => {
+    const line = document.getElementById(rid);
+    if (!line) return;
+    line.classList.remove('dimmed');
+    const x2 = parseFloat(line.getAttribute('x2') || 0);
+    const y2 = parseFloat(line.getAttribute('y2') || 0);
+    const d = line.getAttribute('d');
+    let ex = x2, ey = y2;
+    if (d) { const m = d.match(/[\d.]+/g); if (m && m.length >= 4) { ex = +m[m.length-2]; ey = +m[m.length-1]; } }
+    const x1 = parseFloat(line.getAttribute('x1') || 0);
+    const y1 = parseFloat(line.getAttribute('y1') || 0);
+    allNodes.forEach(n => {
+      const r = n.querySelector('rect'); if (!r) return;
+      const rx = +r.getAttribute('x'), ry = +r.getAttribute('y'), rw = +r.getAttribute('width'), rh = +r.getAttribute('height');
+      if ((ex >= rx-4 && ex <= rx+rw+4 && ey >= ry-4 && ey <= ry+rh+4) ||
+          (x1 >= rx-4 && x1 <= rx+rw+4 && y1 >= ry-4 && y1 <= ry+rh+4)) {
+        n.classList.remove('dimmed');
+      }
+    });
+  });
+  const relCount = relIds.length;
+  document.getElementById('info-bar').textContent = el.dataset.title + ' — ' + el.dataset.info + (relCount ? ' · ' + relCount + ' relationship' + (relCount!==1?'s':'') : '');
+}
+
+function resetAll() {
+  allNodes.forEach(n => { n.classList.remove('dimmed','active'); });
+  allLines.forEach(l => l.classList.remove('dimmed'));
+  activeNode = null;
+  document.getElementById('info-bar').textContent = 'Click any table to highlight its relationships · Hover for details';
+}
+
+function showTip(e, el) {
+  clearTimeout(tipTimeout);
+  const colors = { fact:'#1D9E75', dimension:'#7F77DD', date:'#85B7EB', bridge:'#F0997B', support:'#888780' };
+  const c = colors[el.dataset.type] || '#888';
+  tooltip.innerHTML = \`<div class="tt-title">\${el.dataset.title}</div><div class="tt-type" style="color:\${c}">\${el.dataset.typelabel}</div><div class="tt-row">\${el.dataset.info}</div><div class="tt-row" style="margin-top:5px;color:#8b93a8;font-size:11px">\${el.dataset.detail}</div>\`;
+  tooltip.classList.add('visible');
+  positionTip(e);
+}
+
+function hideTip() {
+  tipTimeout = setTimeout(() => tooltip.classList.remove('visible'), 120);
+}
+
+function positionTip(e) {
+  const tw = tooltip.offsetWidth || 260;
+  const th = tooltip.offsetHeight || 100;
+  let lx = e.clientX + 14, ly = e.clientY - 10;
+  if (lx + tw > window.innerWidth - 12) lx = e.clientX - tw - 14;
+  if (ly + th > window.innerHeight - 12) ly = window.innerHeight - th - 12;
+  tooltip.style.left = lx + 'px';
+  tooltip.style.top = ly + 'px';
+}
+document.querySelector('svg').addEventListener('mousemove', e => {
+  if (tooltip.classList.contains('visible')) positionTip(e);
+});
+
+function filterType(type, btn) {
+  document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  resetAll();
+  if (type === 'all') return;
+  allNodes.forEach(n => n.classList.toggle('dimmed', n.dataset.type !== type));
+  allLines.forEach(l => l.classList.add('dimmed'));
+}
+</script>
+</body>
+</html>

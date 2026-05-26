@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ERP Sales — Semantic Model Docs</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f12;
+  --surface: #161920;
+  --surface2: #1e222b;
+  --border: #2a2f3a;
+  --border2: #343b49;
+  --text: #e8eaf0;
+  --text2: #8b93a8;
+  --text3: #555f78;
+  --accent: #4f8ef7;
+  --accent2: #2d5fcb;
+  --green: #3ecf8e;
+  --amber: #f5a623;
+  --red: #f06060;
+  --teal: #38bdf8;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'IBM Plex Sans', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 14px; line-height: 1.6; }
+
+/* LAYOUT */
+.layout { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+nav { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--surface); border-right: 1px solid var(--border); padding: 2rem 0; display: flex; flex-direction: column; }
+nav::-webkit-scrollbar { width: 4px; }
+nav::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+.nav-logo { padding: 0 1.5rem 1.5rem; border-bottom: 1px solid var(--border); margin-bottom: 1rem; }
+.nav-logo .logo-title { font-size: 13px; font-weight: 600; color: var(--text); letter-spacing: .02em; }
+.nav-logo .logo-sub { font-size: 11px; color: var(--text3); margin-top: 2px; font-family: var(--mono); }
+.nav-section { padding: 0.25rem 0; }
+.nav-section-label { padding: 0.5rem 1.5rem 0.25rem; font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--text3); }
+.nav-link { display: block; padding: 0.35rem 1.5rem; font-size: 12.5px; color: var(--text2); text-decoration: none; border-left: 2px solid transparent; transition: all .15s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-link:hover { color: var(--text); background: var(--surface2); border-left-color: var(--border2); }
+.nav-link.active { color: var(--accent); border-left-color: var(--accent); background: rgba(79,142,247,.07); }
+.stats-row { margin: 1rem 1.5rem 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.stat-pill { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; text-align: center; }
+.stat-pill .n { font-family: var(--mono); font-size: 16px; font-weight: 500; color: var(--accent); display: block; }
+.stat-pill .l { font-size: 10px; color: var(--text3); }
+
+main { padding: 3rem 3.5rem; max-width: 960px; }
+.page-header { margin-bottom: 3rem; padding-bottom: 2rem; border-bottom: 1px solid var(--border); }
+.page-header h1 { font-size: 28px; font-weight: 300; color: var(--text); letter-spacing: -.02em; margin-bottom: 0.5rem; }
+.page-header h1 span { color: var(--accent); font-weight: 600; }
+.page-meta { font-size: 12px; color: var(--text3); font-family: var(--mono); }
+
+/* SECTION HEADERS */
+.section { margin-bottom: 3rem; }
+.section-header { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 1.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); }
+.section-header h2 { font-size: 18px; font-weight: 500; color: var(--text); }
+.section-anchor { color: var(--text3); font-size: 12px; font-family: var(--mono); text-decoration: none; }
+
+/* CAT LABEL */
+.cat-label { font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--text3); margin: 1.5rem 0 0.75rem; padding-left: 4px; border-left: 2px solid var(--border2); padding-left: 8px; }
+.cat-label:first-child { margin-top: 0; }
+
+/* TABLE CARDS */
+.table-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; overflow: hidden; }
+.table-card-header { display: flex; align-items: center; padding: 12px 16px; cursor: pointer; user-select: none; gap: 10px; }
+.table-card-header:hover { background: var(--surface2); }
+.table-name { font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--teal); flex: 1; }
+.table-meta { font-size: 11px; color: var(--text3); }
+.toggle-icon { color: var(--text3); font-size: 16px; width: 16px; text-align: center; transition: transform .2s; }
+.table-card-body { display: none; padding: 0 16px 16px; border-top: 1px solid var(--border); }
+.table-card-body.open { display: block; }
+.toggle-icon.open { transform: rotate(45deg); }
+
+.col-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12px; }
+.col-table th { text-align: left; padding: 6px 8px; font-size: 10px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--text3); border-bottom: 1px solid var(--border); }
+.col-table td { padding: 5px 8px; border-bottom: 1px solid var(--border); color: var(--text); }
+.col-table tr:last-child td { border-bottom: none; }
+.col-table tr:hover td { background: var(--surface2); }
+.dtype { font-family: var(--mono); font-size: 11px; color: var(--text3); }
+.hidden-row td { color: var(--text3) !important; font-style: italic; }
+.hidden-tag { font-size: 10px; padding: 1px 6px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; color: var(--text3); white-space: nowrap; }
+
+.measure-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.chip { font-size: 11px; padding: 2px 8px; background: rgba(79,142,247,.1); border: 1px solid rgba(79,142,247,.25); border-radius: 12px; color: var(--accent); font-family: var(--mono); }
+.chip-hidden { background: var(--surface2); border-color: var(--border); color: var(--text3); }
+
+/* MEASURES */
+.folder-section { margin-bottom: 1.5rem; }
+.folder-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text3); margin-bottom: 8px; padding: 6px 10px; background: var(--surface2); border-radius: 6px; display: flex; align-items: center; justify-content: space-between; }
+.folder-count { background: var(--border2); border-radius: 10px; padding: 1px 7px; font-size: 10px; color: var(--text2); }
+.measure-item { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 4px; overflow: hidden; }
+.m-hidden { opacity: .65; }
+.measure-header { display: flex; align-items: center; padding: 9px 14px; cursor: pointer; gap: 10px; }
+.measure-header:hover { background: var(--surface2); }
+.measure-name { font-family: var(--mono); font-size: 12.5px; color: var(--text); flex: 1; }
+.m-meta { display: flex; align-items: center; gap: 8px; }
+.complexity { font-size: 10px; padding: 2px 7px; border-radius: 10px; font-family: var(--mono); font-weight: 500; }
+.complexity-simple { background: rgba(62,207,142,.12); color: var(--green); border: 1px solid rgba(62,207,142,.25); }
+.complexity-moderate { background: rgba(245,166,35,.12); color: var(--amber); border: 1px solid rgba(245,166,35,.25); }
+.complexity-complex { background: rgba(240,96,96,.12); color: var(--red); border: 1px solid rgba(240,96,96,.25); }
+.m-format { font-size: 10px; font-family: var(--mono); color: var(--text3); }
+.measure-body { display: none; border-top: 1px solid var(--border); }
+.measure-body.open { display: block; }
+.dax-block { margin: 0; padding: 14px 16px; overflow-x: auto; background: #0a0c0f; }
+.dax-block code { font-family: var(--mono); font-size: 12px; color: #c8d3e8; line-height: 1.7; white-space: pre; }
+.no-dax { display: block; padding: 10px 16px; font-size: 12px; color: var(--text3); font-style: italic; }
+
+/* RELATIONSHIPS */
+.rel-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.rel-table th { text-align: left; padding: 8px 12px; font-size: 10px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--text3); border-bottom: 1px solid var(--border); }
+.rel-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+.rel-table tr:last-child td { border-bottom: none; }
+.rel-table tr:hover td { background: var(--surface2); }
+.rel-table tr:nth-child(even) { background: rgba(255,255,255,.01); }
+.rel-inactive td { opacity: .45; }
+.rel-col { font-family: var(--mono); font-size: 11px; color: var(--text3); }
+.rel-arrow { color: var(--accent); font-weight: 600; text-align: center; }
+.rel-active { text-align: center; font-size: 13px; }
+
+/* ARCH NOTES */
+.arch-block { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+.arch-block h3 { font-size: 13px; font-weight: 600; color: var(--teal); margin-bottom: 0.6rem; font-family: var(--mono); }
+.arch-block p { font-size: 13px; color: var(--text2); line-height: 1.7; }
+.arch-block code { font-family: var(--mono); font-size: 11px; background: var(--surface2); padding: 1px 5px; border-radius: 3px; color: var(--accent); }
+.arch-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+.arch-table th { text-align: left; padding: 5px 8px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--text3); border-bottom: 1px solid var(--border); }
+.arch-table td { padding: 5px 8px; border-bottom: 1px solid var(--border); color: var(--text2); }
+.arch-table td:first-child { font-family: var(--mono); color: var(--teal); font-size: 11px; }
+.arch-pre { font-family: var(--mono); font-size: 11.5px; background: #0a0c0f; border-radius: 6px; padding: 10px 14px; color: #c8d3e8; margin-top: 8px; overflow-x: auto; }
+
+/* SEARCH */
+.search-bar { width: 100%; padding: 9px 14px; font-size: 13px; font-family: var(--sans); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; color: var(--text); margin-bottom: 1rem; outline: none; }
+.search-bar:focus { border-color: var(--accent); }
+.search-bar::placeholder { color: var(--text3); }
+
+footer { padding: 2rem 3.5rem; border-top: 1px solid var(--border); font-size: 11px; color: var(--text3); font-family: var(--mono); }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav>
+  <div class="nav-logo">
+    <div class="logo-title">ERP Sales</div>
+    <div class="logo-sub">Semantic Model Docs</div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-pill"><span class="n">19</span><span class="l">tables</span></div>
+    <div class="stat-pill"><span class="n">105</span><span class="l">measures</span></div>
+    <div class="stat-pill"><span class="n">233</span><span class="l">columns</span></div>
+    <div class="stat-pill"><span class="n">21</span><span class="l">relationships</span></div>
+  </div>
+  <div class="nav-section" style="margin-top:1.5rem">
+    <div class="nav-section-label">Sections</div>
+    <a class="nav-link active" href="#overview">Overview</a>
+    <a class="nav-link" href="#tables">Tables</a>
+    <a class="nav-link" href="#measures">Measures</a>
+    <a class="nav-link" href="#relationships">Relationships</a>
+    <a class="nav-link" href="#architecture">Architecture Notes</a>
+  </div>
+  <div class="nav-section" style="margin-top:1rem">
+    <div class="nav-section-label">Fact Tables</div>
+    <a class="nav-link" href="#t-sales">Sales</a>
+    <a class="nav-link" href="#t-otif">OTIF</a>
+    <a class="nav-link" href="#t-budget">Budget</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Dimensions</div>
+    <a class="nav-link" href="#t-customers">Customers</a>
+    <a class="nav-link" href="#t-items">Items</a>
+    <a class="nav-link" href="#t-locations">Locations</a>
+    <a class="nav-link" href="#t-sales-zones">Sales Zones</a>
+    <a class="nav-link" href="#t-ship-to-address">Ship To Address</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-label">Date Tables</div>
+    <a class="nav-link" href="#t-dates">Dates</a>
+    <a class="nav-link" href="#t-dates-entry">Dates-Entry</a>
+    <a class="nav-link" href="#t-dates-shipment">Dates-Shipment</a>
+  </div>
+</nav>
+
+<main>
+  <div class="page-header" id="overview">
+    <h1>ERP Sales &mdash; <span>Semantic Model</span></h1>
+    <div class="page-meta">Generated 2026-05-26 &nbsp;·&nbsp; TalkingRain Beverage Company &nbsp;·&nbsp; ERP Sales.pbip</div>
+  </div>
+
+  <div class="section" id="tables">
+    <div class="section-header">
+      <h2>Tables</h2>
+      <a class="section-anchor" href="#tables">#tables</a>
+    </div>
+    <input class="search-bar" placeholder="Filter tables by name..." oninput="filterTables(this.value)">
+    <div id="table-container">
+<div class="cat-label">Fact Tables</div>
+<div class="table-card" id="t-sales">
+  <div class="table-card-header" onclick="toggleCard(this)">
+    <span class="table-name">Sales</span>
+    <span class="table-meta">45 cols &nbsp;·&nbsp; 0 measures</span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="table-card-body">
+    <table class="col-table">
+      <thead><tr><th>Column</th><th>Type</th></tr></thead>
+      <tbody><tr><td>Order Number</td><td class="dtype">string</td></tr><tr><td>Address Location ID</td><td class="dtype">string</td></tr><tr><td>Country Region ID</td><td class="dtype">string</td></tr><tr><td>State</td><td class="dtype">string</td></tr><tr><td>City</td><td class="dtype">string</td></tr><tr><td>Zip Code</td><td class="dtype">string</td></tr><tr><td>Costco Region</td><td class="dtype">string</td></tr><tr><td>Order Pool</td><td class="dtype">string</td></tr><tr><td>Is Completely Shipped</td><td class="dtype">boolean</td></tr><tr><td>Order Shipment Status' = ```</td><td class="dtype">string</td></tr><tr><td>Ship-to Location' =</td><td class="dtype">string</td></tr><tr><td>PRO Number</td><td class="dtype">string</td></tr><tr><td>Confirmed Shipment Date</td><td class="dtype">dateTime</td></tr><tr><td>Customer Location Key</td><td class="dtype">string</td></tr><tr><td>1C_ReceivedFilter = ```</td><td class="dtype">string</td></tr><tr><td>Sales Origin</td><td class="dtype">string</td></tr><tr><td>Inventory Transaction ID</td><td class="dtype">string</td></tr><tr class="hidden-row"><td>Company</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Sales Order Status Description</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Customer Account Number</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Document Number</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Order Date</td><td class="dtype">dateTime</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Requested Delivery Date</td><td class="dtype">dateTime</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Shipment Date</td><td class="dtype">dateTime</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Accounting Date</td><td class="dtype">dateTime</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Delivery Mode</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Warehouse ID</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Sales Order Personnel Number</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Product Number</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Quantity Ordered</td><td class="dtype">double</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Quantity Invoiced</td><td class="dtype">double</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Pallet Quantity</td><td class="dtype">double</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Gross Weight</td><td class="dtype">double</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Sales Amount</td><td class="dtype">double</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Cost Amount</td><td class="dtype">double</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>External Document Number</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Company Customer</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Customer State</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>City State</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>SOURCE</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Sales Quantity 12pk</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Sales Quantity</td><td class="dtype">double</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Sales Source</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Open Order Amount</td><td class="dtype">double</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Open Order Cost Amount</td><td class="dtype">double</td><td class="hidden-tag">hidden</td></tr></tbody>
+    </table>
+    
+  </div>
+</div>
+<div class="table-card" id="t-otif">
+  <div class="table-card-header" onclick="toggleCard(this)">
+    <span class="table-name">OTIF</span>
+    <span class="table-meta">31 cols &nbsp;·&nbsp; 23 measures</span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="table-card-body">
+    <table class="col-table">
+      <thead><tr><th>Column</th><th>Type</th></tr></thead>
+      <tbody><tr><td>Carrier Name</td><td class="dtype">string</td></tr><tr><td>Delivery Date</td><td class="dtype">dateTime</td></tr><tr><td>Sales Order Number</td><td class="dtype">string</td></tr><tr><td>City</td><td class="dtype">string</td></tr><tr><td>State</td><td class="dtype">string</td></tr><tr><td>Country Region ID</td><td class="dtype">string</td></tr><tr><td>Shipping Destination</td><td class="dtype">string</td></tr><tr><td>Requested Receipt Date</td><td class="dtype">dateTime</td></tr><tr><td>Confirmed Receipt Date</td><td class="dtype">dateTime</td></tr><tr><td>Shipment Date</td><td class="dtype">dateTime</td></tr><tr><td>Shorted Order Text Flag</td><td class="dtype">string</td></tr><tr><td>On Time Flag</td><td class="dtype">int64</td></tr><tr><td>TR Nav Location ID</td><td class="dtype">string</td></tr><tr><td>Delivery Mode</td><td class="dtype">string</td></tr><tr><td>Confirmed Shipment Date</td><td class="dtype">dateTime</td></tr><tr><td>Company Customer</td><td class="dtype">string</td></tr><tr class="hidden-row"><td>Actual Delivery Date</td><td class="dtype">dateTime</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Line Gross Weight</td><td class="dtype">double</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Order Gross Weight</td><td class="dtype">double</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Delivery Date Delta</td><td class="dtype">int64</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Accounting Date</td><td class="dtype">dateTime</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Customer Account Number</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Warehouse ID</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Product Number</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Original Ordered Quantity</td><td class="dtype">double</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Ordered Quantity</td><td class="dtype">double</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Sales Quantity</td><td class="dtype">double</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Delta</td><td class="dtype">double</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Shorted Order Flag</td><td class="dtype">boolean</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Shipped Quantity</td><td class="dtype">double</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Customer State</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr></tbody>
+    </table>
+    <div class="measure-chips"><span class="chip">Final Quantity</span><span class="chipchip-hidden">Initial Quantity</span><span class="chip">OTIF Order Count</span><span class="chip">Case Fulfillment</span><span class="chip">Substitute Quantity</span><span class="chip">In Full %</span><span class="chip">On Time %</span><span class="chip">OTIF %</span><span class="chipchip-hidden">Initial-Final Qty Delta</span><span class="chip">Orders Not In Full</span><span class="chipchip-hidden">On Time Quantity</span><span class="chip">Orders In Full</span><span class="chip">Total Line Gross Weight</span><span class="chipchip-hidden">Short Quantity Flag</span><span class="chip">Short Quantity</span><span class="chip">Gross Weight</span><span class="chip">Total Ordered Quantity</span><span class="chipchip-hidden">Total Sales Quantity 2</span><span class="chip">Total Shipped Quantity</span><span class="chip">Not On Time Quantity</span><span class="chipchip-hidden">In Full Quantity</span><span class="chipchip-hidden">OTIF Count</span><span class="chip">Initial Order Quantity</span></div>
+  </div>
+</div>
+<div class="table-card" id="t-budget">
+  <div class="table-card-header" onclick="toggleCard(this)">
+    <span class="table-name">Budget</span>
+    <span class="table-meta">7 cols &nbsp;·&nbsp; 0 measures</span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="table-card-body">
+    <table class="col-table">
+      <thead><tr><th>Column</th><th>Type</th></tr></thead>
+      <tbody><tr class="hidden-row"><td>Date</td><td class="dtype">dateTime</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Company Customer</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Budget_Quantity</td><td class="dtype">double</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Customer State</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Ship-to State</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Customer Number</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Budget_Gross_Sales</td><td class="dtype">decimal</td><td class="hidden-tag">hidden</td></tr></tbody>
+    </table>
+    
+  </div>
+</div>
+<div class="cat-label">Date Tables</div>
+<div class="table-card" id="t-dates">
+  <div class="table-card-header" onclick="toggleCard(this)">
+    <span class="table-name">Dates</span>
+    <span class="table-meta">31 cols &nbsp;·&nbsp; 0 measures</span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="table-card-body">
+    <table class="col-table">
+      <thead><tr><th>Column</th><th>Type</th></tr></thead>
+      <tbody><tr><td>Date</td><td class="dtype">dateTime</td></tr><tr><td>Day of Week Name</td><td class="dtype">string</td></tr><tr><td>Day of Week</td><td class="dtype">int64</td></tr><tr><td>Is Current Year</td><td class="dtype">boolean</td></tr><tr><td>Is Current Month</td><td class="dtype">boolean</td></tr><tr><td>Month Short Name</td><td class="dtype">string</td></tr><tr><td>Month Number</td><td class="dtype">int64</td></tr><tr><td>Month Name</td><td class="dtype">string</td></tr><tr><td>Year Month Number</td><td class="dtype">int64</td></tr><tr><td>Quarter Number</td><td class="dtype">int64</td></tr><tr><td>Quarter Name</td><td class="dtype">string</td></tr><tr><td>Year Quarter Number</td><td class="dtype">int64</td></tr><tr><td>Year Quarter Name</td><td class="dtype">string</td></tr><tr><td>Week Number</td><td class="dtype">int64</td></tr><tr><td>Week Name</td><td class="dtype">string</td></tr><tr><td>Week Key</td><td class="dtype">string</td></tr><tr><td>Year Filter</td><td class="dtype">string</td></tr><tr><td>Year Month Name</td><td class="dtype">string</td></tr><tr><td>Year Number</td><td class="dtype">int64</td></tr><tr><td>Month Start</td><td class="dtype">dateTime</td></tr><tr><td>Year Week Name</td><td class="dtype">string</td></tr><tr><td>Month End Closed Status</td><td class="dtype">string</td></tr><tr><td>Is Weekday</td><td class="dtype">boolean</td></tr><tr><td>Weekdays in Month</td><td class="dtype">int64</td></tr><tr><td>Month End</td><td class="dtype">dateTime</td></tr><tr><td>Current Month Filter' = ```</td><td class="dtype">string</td></tr><tr><td>Month Filter</td><td class="dtype">string</td></tr><tr><td>Date Filter</td><td class="dtype">string</td></tr><tr><td>Day = DAY(Dates[Date])</td><td class="dtype">string</td></tr><tr><td>Day name short' = LEFT(Dates[Day of Week Name],3)</td><td class="dtype">string</td></tr><tr class="hidden-row"><td>Period</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr></tbody>
+    </table>
+    
+  </div>
+</div>
+<div class="table-card" id="t-dates-entry">
+  <div class="table-card-header" onclick="toggleCard(this)">
+    <span class="table-name">Dates-Entry</span>
+    <span class="table-meta">10 cols &nbsp;·&nbsp; 0 measures</span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="table-card-body">
+    <table class="col-table">
+      <thead><tr><th>Column</th><th>Type</th></tr></thead>
+      <tbody><tr class="hidden-row"><td>Entry_Date</td><td class="dtype">dateTime</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Month</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Day of Month</td><td class="dtype">int64</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Entry_Date_Dupe</td><td class="dtype">dateTime</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Is Weekday</td><td class="dtype">boolean</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Weekdays in Month</td><td class="dtype">int64</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Month Start</td><td class="dtype">dateTime</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Month End</td><td class="dtype">dateTime</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Month Number</td><td class="dtype">int64</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Year</td><td class="dtype">int64</td><td class="hidden-tag">hidden</td></tr></tbody>
+    </table>
+    
+  </div>
+</div>
+<div class="table-card" id="t-dates-shipment">
+  <div class="table-card-header" onclick="toggleCard(this)">
+    <span class="table-name">Dates-Shipment</span>
+    <span class="table-meta">3 cols &nbsp;·&nbsp; 0 measures</span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="table-card-body">
+    <table class="col-table">
+      <thead><tr><th>Column</th><th>Type</th></tr></thead>
+      <tbody><tr class="hidden-row"><td>Year = year('Dates-Shipment'[Shipment Date])</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Month = format('Dates-Shipment'[Shipment Date],&quot;mmm&quot;)</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Shipment Date</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr></tbody>
+    </table>
+    
+  </div>
+</div>
+<div class="table-card" id="t-dates-requested-delivery">
+  <div class="table-card-header" onclick="toggleCard(this)">
+    <span class="table-name">Dates-Requested Delivery</span>
+    <span class="table-meta">3 cols &nbsp;·&nbsp; 0 measures</span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="table-card-body">
+    <table class="col-table">
+      <thead><tr><th>Column</th><th>Type</th></tr></thead>
+      <tbody><tr class="hidden-row"><td>Year</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Month</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Requested Delivery Date</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr></tbody>
+    </table>
+    
+  </div>
+</div>
+<div class="cat-label">Dimension Tables</div>
+<div class="table-card" id="t-customers">
+  <div class="table-card-header" onclick="toggleCard(this)">
+    <span class="table-name">Customers</span>
+    <span class="table-meta">29 cols &nbsp;·&nbsp; 0 measures</span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="table-card-body">
+    <table class="col-table">
+      <thead><tr><th>Column</th><th>Type</th></tr></thead>
+      <tbody><tr><td>Domestic/International</td><td class="dtype">string</td></tr><tr><td>Company</td><td class="dtype">string</td></tr><tr><td>Country Code</td><td class="dtype">string</td></tr><tr><td>Customer Name</td><td class="dtype">string</td></tr><tr><td>Company Customer</td><td class="dtype">string</td></tr><tr><td>Customer Account Number</td><td class="dtype">string</td></tr><tr><td>Customer</td><td class="dtype">string</td></tr><tr><td>Department</td><td class="dtype">string</td></tr><tr><td>Cost Tracking</td><td class="dtype">string</td></tr><tr><td>Delivery Mode</td><td class="dtype">string</td></tr><tr><td>Customer Group</td><td class="dtype">string</td></tr><tr><td>Sales Currency Code</td><td class="dtype">string</td></tr><tr><td>On Hold Status</td><td class="dtype">string</td></tr><tr><td>Customer Since</td><td class="dtype">dateTime</td></tr><tr><td>Payment Terms</td><td class="dtype">string</td></tr><tr><td>Payment Method</td><td class="dtype">string</td></tr><tr><td>Email</td><td class="dtype">string</td></tr><tr><td>Phone Number</td><td class="dtype">string</td></tr><tr><td>Website</td><td class="dtype">string</td></tr><tr><td>Order Priority</td><td class="dtype">int64</td></tr><tr><td>Address</td><td class="dtype">string</td></tr><tr><td>Address Building Complement</td><td class="dtype">string</td></tr><tr><td>Zip Code</td><td class="dtype">string</td></tr><tr><td>City</td><td class="dtype">string</td></tr><tr><td>State</td><td class="dtype">string</td></tr><tr><td>Region</td><td class="dtype">string</td></tr><tr><td>Payment Cash Discount</td><td class="dtype">string</td></tr><tr><td>Employee Responsible</td><td class="dtype">string</td></tr><tr class="hidden-row"><td>Customer Search' =</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr></tbody>
+    </table>
+    
+  </div>
+</div>
+<div class="table-card" id="t-items">
+  <div class="table-card-header" onclick="toggleCard(this)">
+    <span class="table-name">Items</span>
+    <span class="table-meta">37 cols &nbsp;·&nbsp; 0 measures</span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="table-card-body">
+    <table class="col-table">
+      <thead><tr><th>Column</th><th>Type</th></tr></thead>
+      <tbody><tr><td>UPC</td><td class="dtype">string</td></tr><tr><td>Cases per Pallet</td><td class="dtype">double</td></tr><tr><td>Is Club Item</td><td class="dtype">boolean</td></tr><tr><td>Is Variety Pack</td><td class="dtype">boolean</td></tr><tr><td>Pack Type</td><td class="dtype">string</td></tr><tr><td>Product Number</td><td class="dtype">string</td></tr><tr><td>Product Description</td><td class="dtype">string</td></tr><tr><td>Product Name</td><td class="dtype">string</td></tr><tr><td>Search Name</td><td class="dtype">string</td></tr><tr><td>Case UPC</td><td class="dtype">string</td></tr><tr><td>Base UPC</td><td class="dtype">string</td></tr><tr><td>Item Group</td><td class="dtype">string</td></tr><tr><td>Item Group Description</td><td class="dtype">string</td></tr><tr><td>Cost Group Description</td><td class="dtype">string</td></tr><tr><td>Unit Volume</td><td class="dtype">double</td></tr><tr><td>Gross Weight</td><td class="dtype">double</td></tr><tr><td>Units Per Pack</td><td class="dtype">double</td></tr><tr><td>Case Equivalent</td><td class="dtype">double</td></tr><tr><td>Product Line</td><td class="dtype">string</td></tr><tr><td>Product Line Description</td><td class="dtype">string</td></tr><tr><td>Flavor Name</td><td class="dtype">string</td></tr><tr><td>Flavor ID</td><td class="dtype">string</td></tr><tr><td>Unit Of Measure</td><td class="dtype">string</td></tr><tr><td>Country Of Origin Code</td><td class="dtype">string</td></tr><tr><td>Best Before (Days)</td><td class="dtype">int64</td></tr><tr><td>Shelf life Period (Days)</td><td class="dtype">int64</td></tr><tr><td>Purchase Price</td><td class="dtype">double</td></tr><tr><td>Purchase Lead Time Period (Days)</td><td class="dtype">int64</td></tr><tr><td>Sales Lead Time Period (Days)</td><td class="dtype">int64</td></tr><tr><td>Inventory Lead Time (Days)</td><td class="dtype">int64</td></tr><tr><td>Minimum Purchase Order Quantity</td><td class="dtype">double</td></tr><tr><td>Minimum Sales Order Quantity</td><td class="dtype">double</td></tr><tr><td>Minimum Inventory Order Quantity</td><td class="dtype">double</td></tr><tr><td>Product Lifecycle Status</td><td class="dtype">string</td></tr><tr><td>Sub-Product Line</td><td class="dtype">string</td></tr><tr><td>Item Search' =</td><td class="dtype">string</td></tr><tr><td>Category</td><td class="dtype">string</td></tr></tbody>
+    </table>
+    
+  </div>
+</div>
+<div class="table-card" id="t-locations">
+  <div class="table-card-header" onclick="toggleCard(this)">
+    <span class="table-name">Locations</span>
+    <span class="table-meta">12 cols &nbsp;·&nbsp; 0 measures</span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="table-card-body">
+    <table class="col-table">
+      <thead><tr><th>Column</th><th>Type</th></tr></thead>
+      <tbody><tr><td>State</td><td class="dtype">string</td></tr><tr><td>City</td><td class="dtype">string</td></tr><tr><td>Warehouse ID</td><td class="dtype">string</td></tr><tr><td>Warehouse Name</td><td class="dtype">string</td></tr><tr><td>Location Type</td><td class="dtype">string</td></tr><tr><td>Street</td><td class="dtype">string</td></tr><tr><td>Parent Warehouse ID</td><td class="dtype">string</td></tr><tr><td>Parent Warehouse Name</td><td class="dtype">string</td></tr><tr><td>Parent Warehouse</td><td class="dtype">string</td></tr><tr><td>Warehouse</td><td class="dtype">string</td></tr><tr class="hidden-row"><td>Zip Code</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Warehouse ID Sort</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr></tbody>
+    </table>
+    
+  </div>
+</div>
+<div class="table-card" id="t-sales-zones">
+  <div class="table-card-header" onclick="toggleCard(this)">
+    <span class="table-name">Sales Zones</span>
+    <span class="table-meta">9 cols &nbsp;·&nbsp; 0 measures</span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="table-card-body">
+    <table class="col-table">
+      <thead><tr><th>Column</th><th>Type</th></tr></thead>
+      <tbody><tr><td>Sales Zone</td><td class="dtype">string</td></tr><tr><td>Sales Subregion</td><td class="dtype">string</td></tr><tr><td>Sales Sub-area</td><td class="dtype">string</td></tr><tr><td>Business Unit</td><td class="dtype">string</td></tr><tr><td>Customer Account Number</td><td class="dtype">string</td></tr><tr><td>Customer Group</td><td class="dtype">string</td></tr><tr class="hidden-row"><td>Customer State</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>BU for Map</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr><tr class="hidden-row"><td>Ship-to State</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr></tbody>
+    </table>
+    
+  </div>
+</div>
+<div class="table-card" id="t-ship-to-address">
+  <div class="table-card-header" onclick="toggleCard(this)">
+    <span class="table-name">Ship To Address</span>
+    <span class="table-meta">8 cols &nbsp;·&nbsp; 0 measures</span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="table-card-body">
+    <table class="col-table">
+      <thead><tr><th>Column</th><th>Type</th></tr></thead>
+      <tbody><tr><td>Ship-to Name</td><td class="dtype">string</td></tr><tr><td>Street</td><td class="dtype">string</td></tr><tr><td>City</td><td class="dtype">string</td></tr><tr><td>State</td><td class="dtype">string</td></tr><tr><td>Zip Code</td><td class="dtype">string</td></tr><tr><td>Country Code</td><td class="dtype">string</td></tr><tr><td>Ship-to Code</td><td class="dtype">string</td></tr><tr class="hidden-row"><td>Customer Location Key</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr></tbody>
+    </table>
+    
+  </div>
+</div>
+<div class="cat-label">Bridge Tables</div>
+<div class="table-card" id="t-month-start-bridge">
+  <div class="table-card-header" onclick="toggleCard(this)">
+    <span class="table-name">Month Start Bridge</span>
+    <span class="table-meta">1 cols &nbsp;·&nbsp; 0 measures</span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="table-card-body">
+    <table class="col-table">
+      <thead><tr><th>Column</th><th>Type</th></tr></thead>
+      <tbody><tr class="hidden-row"><td>Month Start</td><td class="dtype">dateTime</td><td class="hidden-tag">hidden</td></tr></tbody>
+    </table>
+    
+  </div>
+</div>
+<div class="table-card" id="t-sales-order-bridge">
+  <div class="table-card-header" onclick="toggleCard(this)">
+    <span class="table-name">Sales Order Bridge</span>
+    <span class="table-meta">1 cols &nbsp;·&nbsp; 0 measures</span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="table-card-body">
+    <table class="col-table">
+      <thead><tr><th>Column</th><th>Type</th></tr></thead>
+      <tbody><tr class="hidden-row"><td>Order Number</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr></tbody>
+    </table>
+    
+  </div>
+</div>
+<div class="cat-label">Support / UI Tables</div>
+<div class="table-card" id="t-measure-selector">
+  <div class="table-card-header" onclick="toggleCard(this)">
+    <span class="table-name">Measure Selector</span>
+    <span class="table-meta">2 cols &nbsp;·&nbsp; 0 measures</span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="table-card-body">
+    <table class="col-table">
+      <thead><tr><th>Column</th><th>Type</th></tr></thead>
+      <tbody><tr><td>Option</td><td class="dtype">string</td></tr><tr class="hidden-row"><td>Sort</td><td class="dtype">int64</td><td class="hidden-tag">hidden</td></tr></tbody>
+    </table>
+    
+  </div>
+</div>
+<div class="table-card" id="t-time-series-selector">
+  <div class="table-card-header" onclick="toggleCard(this)">
+    <span class="table-name">Time Series Selector</span>
+    <span class="table-meta">1 cols &nbsp;·&nbsp; 0 measures</span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="table-card-body">
+    <table class="col-table">
+      <thead><tr><th>Column</th><th>Type</th></tr></thead>
+      <tbody><tr class="hidden-row"><td>Option</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr></tbody>
+    </table>
+    
+  </div>
+</div>
+<div class="table-card" id="t-visualcontrol">
+  <div class="table-card-header" onclick="toggleCard(this)">
+    <span class="table-name">VisualControl</span>
+    <span class="table-meta">1 cols &nbsp;·&nbsp; 0 measures</span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="table-card-body">
+    <table class="col-table">
+      <thead><tr><th>Column</th><th>Type</th></tr></thead>
+      <tbody><tr class="hidden-row"><td>HideBudget</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr></tbody>
+    </table>
+    
+  </div>
+</div>
+<div class="table-card" id="t-last-refresh">
+  <div class="table-card-header" onclick="toggleCard(this)">
+    <span class="table-name">Last Refresh</span>
+    <span class="table-meta">1 cols &nbsp;·&nbsp; 0 measures</span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="table-card-body">
+    <table class="col-table">
+      <thead><tr><th>Column</th><th>Type</th></tr></thead>
+      <tbody><tr class="hidden-row"><td>Date Last Refreshed</td><td class="dtype">dateTime</td><td class="hidden-tag">hidden</td></tr></tbody>
+    </table>
+    
+  </div>
+</div>
+<div class="table-card" id="t--measures">
+  <div class="table-card-header" onclick="toggleCard(this)">
+    <span class="table-name">_Measures</span>
+    <span class="table-meta">1 cols &nbsp;·&nbsp; 82 measures</span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="table-card-body">
+    <table class="col-table">
+      <thead><tr><th>Column</th><th>Type</th></tr></thead>
+      <tbody><tr class="hidden-row"><td>Dummy</td><td class="dtype">string</td><td class="hidden-tag">hidden</td></tr></tbody>
+    </table>
+    <div class="measure-chips"><span class="chipchip-hidden">Selected Business Unit</span><span class="chipchip-hidden">Selected Customer Group</span><span class="chipchip-hidden">Selected State</span><span class="chipchip-hidden">Selected Sales Zone</span><span class="chipchip-hidden">Info Icon</span><span class="chip">Budget</span><span class="chip">Sales to Budget Ratio</span><span class="chip">Sales to Budget Variance</span><span class="chip">Sales</span><span class="chip">Sales (LY)</span><span class="chip">Sales YoY Delta</span><span class="chip">Sales YoY Pct</span><span class="chipchip-hidden">Entered Sales</span><span class="chipchip-hidden">Entered Sales (LY)</span><span class="chipchip-hidden">Entered Sales Cumulative</span><span class="chipchip-hidden">Entered Sales Cumulative (LY)</span><span class="chip">Entered Sales (LM)</span><span class="chipchip-hidden">Entered Sales Avg (LM)</span><span class="chip">Entered Sales (TM)</span><span class="chipchip-hidden">Entered Sales Avg (TM)</span><span class="chip">Entered Sales Page Title</span><span class="chip">Entered Sales Card Title</span><span class="chip">Weekdays (TM)</span><span class="chip">Weekdays (LM)</span><span class="chipchip-hidden">PST_Today</span><span class="chip">Sales Open</span><span class="chip">Sales Entered Today</span><span class="chip">Sales Ship this Month</span><span class="chipchip-hidden">Budget Gauge Max</span><span class="chip">Budget Quantity</span><span class="chip">Order Count</span><span class="chip">Order Count Open</span><span class="chip">Total Cost Amount</span><span class="chip">Total Cost Amount Entered Today</span><span class="chip">Total Cost Amount Open</span><span class="chip">Total Cost Amount Ship this Month</span><span class="chip">Total Gross Weight</span><span class="chip">Total Pallet Quantity</span><span class="chip">Total Profit Amount</span><span class="chip">Total Quantity Invoiced</span><span class="chip">Total Sales Amount</span><span class="chip">Total Sales Amount Entered Today</span><span class="chip">Total Sales Amount Open</span><span class="chip">Total Sales Amount Ship this Month</span><span class="chip">Total Sales Quantity</span><span class="chip">Total Sales Quantity 12pk Equivalent</span><span class="chip">Total Sales Quantity 12pk Equivalent Entered Today</span><span class="chip">Total Sales Quantity 12pk Equivalent Open</span><span class="chip">Total Sales Quantity 12pk Equivalent Ship this Month</span><span class="chip">Total Sales Quantity Entered Today</span><span class="chip">Total Sales Quantity Open</span><span class="chip">Total Sales Quantity Ship this Month</span><span class="chipchip-hidden">Refresh Schedule:</span><span class="chipchip-hidden">Last Refresh:</span><span class="chipchip-hidden">On Order</span><span class="chip">Budget (cumulative)</span><span class="chip">Sales (cumulative)</span><span class="chip">Sales (LY) (cumulative)</span><span class="chipchip-hidden">Sales YoY Pct (cumulative)</span><span class="chipchip-hidden">Sales to Budget Ratio (cumulative)</span><span class="chipchip-hidden">Sales to Budget Variance (cumulative)</span><span class="chipchip-hidden">Budget (TS)</span><span class="chipchip-hidden">Sales (TS)</span><span class="chipchip-hidden">Sales (LY) (TS)</span><span class="chipchip-hidden">Sales to Budget Ratio (TS)</span><span class="chipchip-hidden">Sales to Budget Variance (TS)</span><span class="chipchip-hidden">Sales YoY Pct (TS)</span><span class="chipchip-hidden">Selected Measure</span><span class="chipchip-hidden">Selected Time Series</span><span class="chipchip-hidden">Sales YoY Delta (cumulative)</span><span class="chipchip-hidden">Sales YoY Delta (TS)</span><span class="chip">Order Count Shipped</span><span class="chip">Day</span><span class="chip">Sales Formatted</span><span class="chip">Sales (Calendar Visual)</span><span class="chip">Dynamic Header</span><span class="chip">Budget Sales</span><span class="chipchip-hidden">Sales TS Label</span><span class="chip">Budget (LY)</span><span class="chip">Budget (LY) (cumulative)</span><span class="chip">Avg Revenue per Case</span><span class="chip">Avg Revenue per 12pk Equivalent</span></div>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+  <div class="section" id="measures">
+    <div class="section-header">
+      <h2>Measures</h2>
+      <a class="section-anchor" href="#measures">#measures</a>
+    </div>
+    <input class="search-bar" placeholder="Filter measures by name..." oninput="filterMeasures(this.value)">
+    <div id="measure-container">
+<div class="folder-section"><div class="folder-label">Sales Metrics<span class="folder-count">26</span></div>
+<div class="measure-item m-hidden" id="m-avg-revenue-per-12pk-equivalent">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Avg Revenue per 12pk Equivalent <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span><span class="m-format">\$#,0.00;(\$#,0.00);\$#,0.00</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>DIVIDE(
+CALCULATE(
+SUM(Sales[Sales Amount]),
+Sales[Sales Order Status Description] &lt;&gt; &quot;Open order&quot;
+),
+CALCULATE(
+SUM(Sales[Sales Quantity 12pk]),
+Sales[Sales Order Status Description] &lt;&gt; &quot;Open order&quot;
+)
+)
+dataType: string
+summarizeBy: none
+sourceColumn: [Column]
+mode: import
+source = Row(&quot;Column&quot;, BLANK())</code></pre></div>
+</div>
+<div class="measure-item" id="m-avg-revenue-per-case">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Avg Revenue per Case</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span><span class="m-format">\$#,0.00;(\$#,0.00);\$#,0.00</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>DIVIDE(
+CALCULATE(
+SUM(Sales[Sales Amount]),
+Sales[Sales Order Status Description] &lt;&gt; &quot;Open order&quot;
+),
+CALCULATE(
+SUM(Sales[Sales Quantity]),
+Sales[Sales Order Status Description] &lt;&gt; &quot;Open order&quot;
+)
+)</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-on-order">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">On Order <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>CALCULATE (
+[Total Sales Quantity],
+ALL(Dates),
+'Sales'[Sales Order Status Description] = &quot;Open order&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item" id="m-order-count">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Order Count</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>DISTINCTCOUNT('Sales'[Order Number])</code></pre></div>
+</div>
+<div class="measure-item" id="m-order-count-open">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Order Count Open</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>CALCULATE(
+[Order Count],
+Sales[Sales Order Status Description] = &quot;Open order&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item" id="m-order-count-shipped">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Order Count Shipped</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>DISTINCTCOUNT('Sales'[Document Number])</code></pre></div>
+</div>
+<div class="measure-item" id="m-total-cost-amount">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Total Cost Amount</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span><span class="m-format">\$#,0;(\$#,0);\$#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>CALCULATE(
+SUM(Sales[Cost Amount]),
+Sales[Sales Order Status Description] &lt;&gt; &quot;Open order&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item" id="m-total-cost-amount-entered-today">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Total Cost Amount Entered Today</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span><span class="m-format">\$#,0;(\$#,0);\$#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>VAR today = [PST_Today]
+VAR result =
+CALCULATE(
+[Total Cost Amount],
+USERELATIONSHIP(Sales[Order Date], Dates[Date]),
+'Sales'[Order Date] = today
+)
+RETURN result</code></pre></div>
+</div>
+<div class="measure-item" id="m-total-cost-amount-open">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Total Cost Amount Open</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span><span class="m-format">\$#,0;(\$#,0);\$#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>CALCULATE(
+SUM('Sales'[Open Order Cost Amount]),
+Sales[Sales Order Status Description] = &quot;Open order&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item" id="m-total-cost-amount-ship-this-month">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Total Cost Amount Ship this Month</span>
+    <span class="m-meta"><span class="complexity complexity-complex">complex</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>VAR today = [PST_Today]
+VAR startShip = CALCULATE(MIN('Dates'[Month Start]), 'Dates'[Date] = today)
+VAR endShip = CALCULATE(MAX('Dates'[Month End]), 'Dates'[Date] = today)
+VAR result =
+CALCULATE([Total Cost Amount], 'Sales'[Order Date] = today &amp;&amp; 'Sales'[Shipment Date] &gt;= startShip &amp;&amp; 'Sales'[Shipment Date] &lt;= endShip)
+//    + CALCULATE([Total Cost Amount Open], 'Sales'[Order Date] = today &amp;&amp; 'Sales'[Shipment Date] &gt;= startShip &amp;&amp; 'Sales'[Shipment Date] &lt;= endShip)
+RETURN result</code></pre></div>
+</div>
+<div class="measure-item" id="m-total-gross-weight">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Total Gross Weight</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>SUM(Sales[Gross Weight])</code></pre></div>
+</div>
+<div class="measure-item" id="m-total-pallet-quantity">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Total Pallet Quantity</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>SUM(Sales[Pallet Quantity])</code></pre></div>
+</div>
+<div class="measure-item" id="m-total-profit-amount">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Total Profit Amount</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">\$#,0;(\$#,0);\$#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>[Total Sales Amount]-[Total Cost Amount]</code></pre></div>
+</div>
+<div class="measure-item" id="m-total-quantity-invoiced">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Total Quantity Invoiced</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>SUM(Sales[Quantity Invoiced])</code></pre></div>
+</div>
+<div class="measure-item" id="m-total-sales-amount">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Total Sales Amount</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span><span class="m-format">\$#,0;(\$#,0);\$#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>CALCULATE(
+SUM(Sales[Sales Amount]),
+Sales[Sales Order Status Description] &lt;&gt; &quot;Open order&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item" id="m-total-sales-amount-entered-today">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Total Sales Amount Entered Today</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span><span class="m-format">\$#,0;(\$#,0);\$#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>VAR today = [PST_Today]
+VAR result =
+CALCULATE(
+[Total Sales Amount],
+USERELATIONSHIP(Sales[Order Date], Dates[Date]),
+'Sales'[Order Date] = today
+)
+RETURN result</code></pre></div>
+</div>
+<div class="measure-item" id="m-total-sales-amount-open">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Total Sales Amount Open</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span><span class="m-format">\$#,0;(\$#,0);\$#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>CALCULATE(
+SUM('Sales'[Open Order Amount]),
+Sales[Sales Order Status Description] = &quot;Open order&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item" id="m-total-sales-amount-ship-this-month">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Total Sales Amount Ship this Month</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span><span class="m-format">\$#,0;(\$#,0);\$#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>VAR today = [PST_Today]
+VAR startShip = CALCULATE(MIN('Dates'[Month Start]), 'Dates'[Date] = today)
+VAR endShip = CALCULATE(MAX('Dates'[Month End]), 'Dates'[Date] = today)
+VAR result =
+CALCULATE(
+[Total Sales Amount],
+'Sales'[Order Date] = today
+&amp;&amp; 'Sales'[Shipment Date] &gt;= startShip
+&amp;&amp; 'Sales'[Shipment Date] &lt;= endShip
+)
+RETURN result</code></pre></div>
+</div>
+<div class="measure-item" id="m-total-sales-quantity">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Total Sales Quantity</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>SUM(Sales[Sales Quantity])</code></pre></div>
+</div>
+<div class="measure-item" id="m-total-sales-quantity-12pk-equivalent">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Total Sales Quantity 12pk Equivalent</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>SUM(Sales[Sales Quantity 12pk])</code></pre></div>
+</div>
+<div class="measure-item" id="m-total-sales-quantity-12pk-equivalent-entered-today">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Total Sales Quantity 12pk Equivalent Entered Today</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span><span class="m-format">#,0.0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>VAR today = [PST_Today]
+VAR result =
+CALCULATE(
+[Total Sales Quantity 12pk Equivalent],
+USERELATIONSHIP(Sales[Order Date], Dates[Date]),
+'Sales'[Order Date] = today
+)
+RETURN result</code></pre></div>
+</div>
+<div class="measure-item" id="m-total-sales-quantity-12pk-equivalent-open">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Total Sales Quantity 12pk Equivalent Open</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>CALCULATE(
+[Total Sales Quantity 12pk Equivalent],
+Sales[Sales Order Status Description] = &quot;Open order&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item" id="m-total-sales-quantity-12pk-equivalent-ship-this-month">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Total Sales Quantity 12pk Equivalent Ship this Month</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>VAR today = [PST_Today]
+VAR startShip = CALCULATE(MIN('Dates'[Month Start]), 'Dates'[Date] = today)
+VAR endShip = CALCULATE(MAX('Dates'[Month End]), 'Dates'[Date] = today)
+VAR result =
+CALCULATE(
+[Total Sales Quantity 12pk Equivalent],
+'Sales'[Order Date] = today
+&amp;&amp; 'Sales'[Shipment Date] &gt;= startShip
+&amp;&amp; 'Sales'[Shipment Date] &lt;= endShip
+)
+RETURN result</code></pre></div>
+</div>
+<div class="measure-item" id="m-total-sales-quantity-entered-today">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Total Sales Quantity Entered Today</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>VAR today = [PST_Today]
+VAR result =
+CALCULATE(
+[Total Sales Quantity],
+USERELATIONSHIP(Sales[Order Date], Dates[Date]),
+'Sales'[Order Date] = today
+)
+RETURN result</code></pre></div>
+</div>
+<div class="measure-item" id="m-total-sales-quantity-open">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Total Sales Quantity Open</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>CALCULATE(
+[Total Sales Quantity],
+Sales[Sales Order Status Description] = &quot;Open order&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item" id="m-total-sales-quantity-ship-this-month">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Total Sales Quantity Ship this Month</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>VAR _today = [PST_Today]
+VAR startShip = CALCULATE(MIN('Dates'[Month Start]), 'Dates'[Date] = _today)
+VAR endShip = CALCULATE(MAX('Dates'[Month End]), 'Dates'[Date] = _today)
+VAR result =
+CALCULATE(
+[Total Sales Quantity],
+'Sales'[Order Date] = _today
+&amp;&amp; 'Sales'[Shipment Date] &gt;= startShip
+&amp;&amp; 'Sales'[Shipment Date] &lt;= endShip
+)
+RETURN result</code></pre></div>
+</div>
+</div>
+<div class="folder-section"><div class="folder-label">Budget Metrics<span class="folder-count">2</span></div>
+<div class="measure-item" id="m-budget-quantity">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Budget Quantity</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>CALCULATE ( SUM ( 'Budget'[Budget_Quantity] ), 'Sales'[Company Customer] )</code></pre></div>
+</div>
+<div class="measure-item" id="m-budget-sales">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Budget Sales</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span><span class="m-format">\$#,0.###############;(\$#,0.###############);\$#,0.###############</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>VAR CurrentYear =
+SELECTEDVALUE('Dates'[Year Number])
+VAR IsMonthLevel =
+ISINSCOPE('Dates'[Month Number])
+-- One row per date (month), with its monthly budget once
+VAR MonthTable =
+SUMMARIZE(
+FILTER(
+ALL(Budget),
+YEAR(Budget[Date]) = CurrentYear
+),
+Budget[Date],
+&quot;MonthBudget&quot;, MAX(Budget[Budget_Gross_Sales])
+)
+RETURN
+IF(
+IsMonthLevel,
+-- Month-level: avoid double counting within the month
+MAX(Budget[Budget_Gross_Sales]),
+-- Total-level: sum each month once
+SUMX(MonthTable, [MonthBudget])
+)</code></pre></div>
+</div>
+</div>
+<div class="folder-section"><div class="folder-label">Measure Toggle<span class="folder-count">15</span></div>
+<div class="measure-item" id="m-budget">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Budget</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>IF(
+SELECTEDVALUE(VisualControl[HideBudget]) = TRUE()
+&amp;&amp; [Selected Measure] = &quot;Revenue&quot;,
+BLANK(),
+SWITCH(
+[Selected Measure],
+&quot;Case Qty&quot;, [Budget Quantity],
+&quot;12-Pk Equiv&quot;, BLANK(),
+&quot;Revenue&quot;, [Budget Sales]
+)
+)
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item" id="m-budget--ly-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Budget (LY)</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>CALCULATE ([Budget], SAMEPERIODLASTYEAR('Dates'[Date]))
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-budget-gauge-max">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Budget Gauge Max <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>CALCULATE([Budget], 'Dates'[Is Current Year]) *1.15</code></pre></div>
+</div>
+<div class="measure-item" id="m-sales">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Sales</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>SWITCH([Selected Measure],
+&quot;Case Qty&quot;, [Total Sales Quantity],
+&quot;12-Pk Equiv&quot;, [Total Sales Quantity 12pk Equivalent],
+&quot;Revenue&quot;, [Total Sales Amount]
+)
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item" id="m-sales--calendar-visual-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Sales (Calendar Visual)</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>SWITCH([Selected Measure],
+&quot;Case Qty&quot;, COALESCE([Total Sales Quantity],0),
+&quot;12-Pk Equiv&quot;, COALESCE([Total Sales Quantity 12pk Equivalent],0),
+&quot;Revenue&quot;, COALESCE([Total Sales Amount],0)
+)</code></pre></div>
+</div>
+<div class="measure-item" id="m-sales--ly-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Sales (LY)</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>CALCULATE ([Sales], SAMEPERIODLASTYEAR('Dates'[Date]))
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item" id="m-sales-entered-today">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Sales Entered Today</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>VAR result =
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, [Total Sales Quantity Entered Today],
+&quot;12-Pk Equiv&quot;, [Total Sales Quantity 12pk Equivalent Entered Today],
+&quot;Revenue&quot;, [Total Sales Amount Entered Today]
+)
+RETURN IF(ISBLANK(result), 0, result)
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item" id="m-sales-formatted">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Sales Formatted</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>FORMAT([Day],0) &amp; UNICHAR(10) &amp; UNICHAR(10) &amp; FORMAT([Sales (Calendar Visual)], &quot;#,##0&quot;)</code></pre></div>
+</div>
+<div class="measure-item" id="m-sales-open">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Sales Open</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>SWITCH([Selected Measure],
+&quot;Case Qty&quot;, [Total Sales Quantity Open],
+&quot;12-Pk Equiv&quot;, [Total Sales Quantity 12pk Equivalent Open],
+&quot;Revenue&quot;, [Total Sales Amount Open]
+)
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item" id="m-sales-ship-this-month">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Sales Ship this Month</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>VAR result =
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, [Total Sales Quantity Ship this Month],
+&quot;12-Pk Equiv&quot;, [Total Sales Quantity 12pk Equivalent Ship this Month],
+&quot;Revenue&quot;, [Total Sales Amount Ship this Month]
+)
+RETURN IF(ISBLANK(result), 0, result)
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item" id="m-sales-yoy-delta">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Sales YoY Delta</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>[Sales] - [Sales (LY)]
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item" id="m-sales-yoy-pct">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Sales YoY Pct</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0.0%;-#,0.0%;#,0.0%</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>DIVIDE([Sales YoY Delta], [Sales (LY)])</code></pre></div>
+</div>
+<div class="measure-item" id="m-sales-to-budget-ratio">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Sales to Budget Ratio</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0.0%;-#,0.0%;#,0.0%</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>DIVIDE([Sales], [Budget])</code></pre></div>
+</div>
+<div class="measure-item" id="m-sales-to-budget-variance">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Sales to Budget Variance</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>[Sales] - [Budget]
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-selected-measure">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Selected Measure <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>IF(HASONEVALUE('Measure Selector'[Option]), SELECTEDVALUE('Measure Selector'[Option]), &quot;Case Qty&quot;)</code></pre></div>
+</div>
+</div>
+<div class="folder-section"><div class="folder-label">Cumulative / YTD<span class="folder-count">8</span></div>
+<div class="measure-item" id="m-budget--ly---cumulative-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Budget (LY) (cumulative)</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>VAR yearStart = STARTOFYEAR('Dates'[Date])
+RETURN
+CALCULATE (
+[Budget (LY)],
+ALLSELECTED('Dates'),
+'Dates'[Date] &gt;= yearStart,
+'Dates'[Date] &lt;= MAX ('Dates'[Date])
+)
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item" id="m-budget--cumulative-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Budget (cumulative)</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>VAR yearStart = STARTOFYEAR('Dates'[Date])
+RETURN
+CALCULATE (
+[Budget],
+ALLSELECTED('Dates'),
+'Dates'[Date] &gt;= yearStart,
+'Dates'[Date] &lt;= MAX ('Dates'[Date])
+)
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item" id="m-sales--ly---cumulative-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Sales (LY) (cumulative)</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>VAR yearStart = STARTOFYEAR('Dates'[Date])
+RETURN
+CALCULATE (
+[Sales (LY)],
+ALLSELECTED('Dates'),
+'Dates'[Date] &gt;= yearStart,
+'Dates'[Date] &lt;= MAX ('Dates'[Date])
+)
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item" id="m-sales--cumulative-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Sales (cumulative)</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>VAR yearStart = STARTOFYEAR('Dates'[Date])
+RETURN
+CALCULATE (
+[Sales],
+ALLSELECTED('Dates'),
+'Dates'[Date] &gt;= yearStart,
+'Dates'[Date] &lt;= MAX ('Dates'[Date])
+)
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-sales-yoy-delta--cumulative-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Sales YoY Delta (cumulative) <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>[Sales (cumulative)] - [Sales (LY) (cumulative)]
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-sales-yoy-pct--cumulative-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Sales YoY Pct (cumulative) <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0.0%;-#,0.0%;#,0.0%</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>DIVIDE([Sales YoY Delta (cumulative)], [Sales (LY) (cumulative)])</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-sales-to-budget-ratio--cumulative-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Sales to Budget Ratio (cumulative) <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0.0%;-#,0.0%;#,0.0%</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>DIVIDE([Sales (cumulative)], [Budget (cumulative)])</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-sales-to-budget-variance--cumulative-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Sales to Budget Variance (cumulative) <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>[Sales (cumulative)] - [Budget (cumulative)]
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+</div>
+<div class="folder-section"><div class="folder-label">Time Series Toggle<span class="folder-count">8</span></div>
+<div class="measure-item m-hidden" id="m-budget--ts-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Budget (TS) <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>SWITCH([Selected Time Series],
+&quot;Cumulative&quot;, [Budget (cumulative)],
+&quot;Monthly&quot;, [Budget]
+)
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-sales--ly---ts-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Sales (LY) (TS) <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>SWITCH([Selected Time Series],
+&quot;Cumulative&quot;, [Sales (LY) (cumulative)],
+&quot;Monthly&quot;, [Sales (LY)]
+)
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-sales--ts-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Sales (TS) <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>SWITCH(
+[Selected Time Series],
+&quot;Cumulative&quot;, [Sales (cumulative)],
+&quot;Monthly&quot;, [Sales]
+)
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-sales-yoy-delta--ts-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Sales YoY Delta (TS) <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>SWITCH([Selected Time Series],
+&quot;Cumulative&quot;, [Sales YoY Delta (cumulative)],
+&quot;Monthly&quot;, [Sales YoY Delta]
+)
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-sales-yoy-pct--ts-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Sales YoY Pct (TS) <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span><span class="m-format">#,0.0%;-#,0.0%;#,0.0%</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>SWITCH([Selected Time Series],
+&quot;Cumulative&quot;, [Sales YoY Pct (cumulative)],
+&quot;Monthly&quot;, [Sales YoY Pct]
+)</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-sales-to-budget-ratio--ts-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Sales to Budget Ratio (TS) <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span><span class="m-format">#,0.0%;-#,0.0%;#,0.0%</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>SWITCH([Selected Time Series],
+&quot;Cumulative&quot;, [Sales to Budget Ratio (cumulative)],
+&quot;Monthly&quot;, [Sales to Budget Ratio]
+)</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-sales-to-budget-variance--ts-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Sales to Budget Variance (TS) <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>SWITCH([Selected Time Series],
+&quot;Cumulative&quot;, [Sales to Budget Variance (cumulative)],
+&quot;Monthly&quot;, [Sales to Budget Variance]
+)
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-selected-time-series">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Selected Time Series <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>IF(HASONEVALUE('Time Series Selector'[Option]), SELECTEDVALUE('Time Series Selector'[Option]), &quot;Monthly&quot;)</code></pre></div>
+</div>
+</div>
+<div class="folder-section"><div class="folder-label">Entered Sales<span class="folder-count">12</span></div>
+<div class="measure-item m-hidden" id="m-entered-sales">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Entered Sales <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-complex">complex</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>IF(ISFILTERED('Dates-Entry'[Entry_Date]) = FALSE,
+CALCULATE([Sales], FILTER('Dates-Entry', 'Dates-Entry'[Entry_Date] = [PST_Today])),
+[Sales]
+)
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-entered-sales--lm-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Entered Sales (LM) <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-complex">complex</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>VAR monthEnd = EOMONTH([PST_Today], -1)
+VAR monthStart = CALCULATE(MIN('Dates-Entry'[Month Start]), 'Dates-Entry'[Entry_Date] = monthEnd)
+RETURN
+CALCULATE(
+[Entered Sales],
+ALLSELECTED('Dates-Entry'),
+'Dates-Entry'[Entry_Date] &gt;= monthStart
+&amp;&amp; 'Dates-Entry'[Entry_Date] &lt;= monthEnd
+)
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-entered-sales--ly-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Entered Sales (LY) <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>CALCULATE([Entered Sales],  SAMEPERIODLASTYEAR('Dates-Entry'[Entry_Date]))
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-entered-sales--tm-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Entered Sales (TM) <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-complex">complex</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>VAR monthEnd = [PST_Today]
+VAR monthStart = CALCULATE(MIN('Dates-Entry'[Month Start]), 'Dates-Entry'[Entry_Date] = monthEnd)
+RETURN
+CALCULATE(
+[Entered Sales],
+ALLSELECTED('Dates-Entry'),
+'Dates-Entry'[Entry_Date] &gt;= monthStart
+&amp;&amp; 'Dates-Entry'[Entry_Date] &lt;= monthEnd
+)
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-entered-sales-avg--lm-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Entered Sales Avg (LM) <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>DIVIDE([Entered Sales (LM)], [Weekdays (LM)])
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-entered-sales-avg--tm-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Entered Sales Avg (TM) <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>DIVIDE([Entered Sales (TM)], [Weekdays (TM)])
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-entered-sales-card-title">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Entered Sales Card Title <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>IF(ISFILTERED('Dates-Entry'[Entry_Date]) = FALSE,
+&quot;Entered Today&quot;,
+IF(HASONEVALUE('Dates-Entry'[Entry_Date]) = FALSE,
+&quot;Entered Multiple Days&quot;,
+&quot;Entered &quot; &amp; FORMAT(SELECTEDVALUE('Dates-Entry'[Entry_Date]), &quot;mm/dd/yy&quot;)
+)
+)</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-entered-sales-cumulative">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Entered Sales Cumulative <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>CALCULATE(
+[Entered Sales],
+ALLSELECTED('Dates-Entry'),
+'Dates-Entry'[Entry_Date] &gt;= DATE(2025,1,1) &amp;&amp; 'Dates-Entry'[Entry_Date] &lt;= MAX('Dates-Entry'[Entry_Date])
+)
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-entered-sales-cumulative--ly-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Entered Sales Cumulative (LY) <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>CALCULATE(
+[Entered Sales (LY)],
+ALLSELECTED('Dates-Entry'),
+'Dates-Entry'[Entry_Date] &gt;= DATE(2025,1,1) &amp;&amp; 'Dates-Entry'[Entry_Date] &lt;= MAX('Dates-Entry'[Entry_Date])
+)
+SWITCH([Selected Measure],
+&quot;Case Qty&quot;, &quot;#,0&quot;,
+&quot;12-Pk Equiv&quot;, &quot;#,0&quot;,
+&quot;Revenue&quot;, &quot;$,0&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-entered-sales-page-title">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Entered Sales Page Title <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>IF(ISFILTERED('Dates-Entry'[Entry_Date]) = FALSE,
+&quot;Orders Entered Today&quot;,
+IF(HASONEVALUE('Dates-Entry'[Entry_Date]) = FALSE,
+&quot;Orders Entered Multiple Days&quot;,
+&quot;Orders Entered &quot; &amp; FORMAT(SELECTEDVALUE('Dates-Entry'[Entry_Date]), &quot;mm/dd/yy&quot;)
+)
+)</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-weekdays--lm-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Weekdays (LM) <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span><span class="m-format">0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>VAR monthEnd = EOMONTH([PST_Today], -1)
+VAR monthStart = CALCULATE(MIN('Dates-Entry'[Month Start]), 'Dates-Entry'[Entry_Date] = monthEnd)
+RETURN
+CALCULATE(
+COUNTROWS('Dates-Entry'),
+FILTER(
+'Dates-Entry',
+'Dates-Entry'[Is Weekday] = TRUE
+&amp;&amp; 'Dates-Entry'[Entry_Date] &gt;= monthStart
+&amp;&amp; 'Dates-Entry'[Entry_Date] &lt;= monthEnd
+)
+)</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-weekdays--tm-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Weekdays (TM) <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span><span class="m-format">0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>VAR monthEnd = [PST_Today]
+VAR monthStart = CALCULATE(MIN('Dates-Entry'[Month Start]), 'Dates-Entry'[Entry_Date] = monthEnd)
+RETURN
+CALCULATE(
+COUNTROWS('Dates-Entry'),
+FILTER(
+'Dates-Entry',
+'Dates-Entry'[Is Weekday] = TRUE
+&amp;&amp; 'Dates-Entry'[Entry_Date] &gt;= monthStart
+&amp;&amp; 'Dates-Entry'[Entry_Date] &lt;= monthEnd
+)
+)</code></pre></div>
+</div>
+</div>
+<div class="folder-section"><div class="folder-label">Selected Values<span class="folder-count">4</span></div>
+<div class="measure-item m-hidden" id="m-selected-business-unit">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Selected Business Unit <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>VAR SelectedZone =
+SELECTEDVALUE('Sales Zones'[Business Unit])
+RETURN
+IF ( ISBLANK ( SelectedZone ), &quot;(Multiple)&quot;, SelectedZone )</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-selected-customer-group">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Selected Customer Group <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>VAR SelectedChannel =
+SELECTEDVALUE( 'Customers'[Customer Group] )
+RETURN
+IF ( ISBLANK ( SelectedChannel ), &quot;(Multiple)&quot;, SelectedChannel )</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-selected-sales-zone">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Selected Sales Zone <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>VAR SelectedZone =
+SELECTEDVALUE('Sales Zones'[Sales Zone])
+RETURN
+IF ( ISBLANK ( SelectedZone ), &quot;(Multiple)&quot;, SelectedZone )</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-selected-state">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Selected State <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>VAR SelectedZone =
+SELECTEDVALUE('Sales'[State])
+RETURN
+IF ( ISBLANK ( SelectedZone ), &quot;(Multiple)&quot;, SelectedZone )</code></pre></div>
+</div>
+</div>
+<div class="folder-section"><div class="folder-label">Utility<span class="folder-count">6</span></div>
+<div class="measure-item" id="m-dynamic-header">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Dynamic Header</span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>SWITCH(
+[Selected Measure],
+&quot;Case Qty&quot;, &quot;Total Case Qty&quot;,
+&quot;12-Pk Equiv&quot;, &quot;Total 12‑Pk Equivalent&quot;,
+&quot;Revenue&quot;, &quot;Total Revenue&quot;,
+&quot;Value&quot;
+)</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-info-icon">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Info Icon <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>unichar(128712)</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-last-refresh-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Last Refresh: <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>FORMAT(MAX('Last Refresh'[Date Last Refreshed]), &quot;mm/dd/yy hh:nn AM/PM&quot;) &amp; &quot; PST&quot;</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-pst-today">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">PST_Today <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">mm/dd/yyyy</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>DATE(YEAR(UTCNOW() - 8 / 24), MONTH(UTCNOW() - 8 / 24), DAY(UTCNOW() - 8 / 24))</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-refresh-schedule-">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Refresh Schedule: <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>&quot;Report is refreshed hourly between 5AM - 8PM PST&quot;</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-sales-ts-label">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Sales TS Label <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-moderate">moderate</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>SWITCH(
+[Selected Measure],
+&quot;Revenue&quot;, &quot;Sales Pending&quot;,
+&quot;Case Qty&quot;, &quot;Sales&quot;,
+&quot;12-Pk Equiv&quot;, &quot;Sales&quot;,
+&quot;Sales&quot;
+)</code></pre></div>
+</div>
+</div>
+<div class="folder-section"><div class="folder-label">OTIF Measures<span class="folder-count">24</span></div>
+<div class="measure-item" id="m-case-fulfillment">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Case Fulfillment</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0.0%;-#,0.0%;#,0.0%</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>EXTERNALMEASURE(&quot;Case Fulfillment&quot;, DOUBLE, &quot;DirectQuery to AS - OTIF&quot;)
+sourceLineageTag: 36570b4a-2349-40ff-bef6-d4c319dc8902
+dataCategory: Uncategorized</code></pre></div>
+</div>
+<div class="measure-item" id="m-day">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Day</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>SUM(Dates[Day])</code></pre></div>
+</div>
+<div class="measure-item" id="m-final-quantity">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Final Quantity</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>EXTERNALMEASURE(&quot;Final Quantity&quot;, DOUBLE, &quot;DirectQuery to AS - OTIF&quot;)
+sourceLineageTag: 663f1a8d-00a3-4bbd-93e0-69430ccfe023
+dataCategory: Uncategorized</code></pre></div>
+</div>
+<div class="measure-item" id="m-gross-weight">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Gross Weight</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0.0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>EXTERNALMEASURE(&quot;Gross Weight&quot;, DOUBLE, &quot;DirectQuery to AS - OTIF&quot;)
+sourceLineageTag: bb191848-2771-4b03-8084-9c5ceea60ec1
+dataCategory: Uncategorized</code></pre></div>
+</div>
+<div class="measure-item" id="m-in-full--">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">In Full %</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0.0%;-#,0.0%;#,0.0%</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>EXTERNALMEASURE(&quot;In Full %&quot;, DOUBLE, &quot;DirectQuery to AS - OTIF&quot;)
+sourceLineageTag: 8c6072a5-b48b-4374-a2d8-f1fb38fa3530
+dataCategory: Uncategorized</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-in-full-quantity">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">In Full Quantity <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>EXTERNALMEASURE(&quot;In Full Quantity&quot;, INTEGER, &quot;DirectQuery to AS - OTIF&quot;)
+sourceLineageTag: b6aea5d5-901b-4fb4-afc9-ba3aad91c167
+dataCategory: Uncategorized</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-initial-order-quantity">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Initial Order Quantity <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-complex">complex</span><span class="m-format">mm/dd/yyyy</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>if (isblank([Initial Quantity]), [Total Sales Quantity],[Initial Quantity])
+dataType: dateTime
+sourceLineageTag: 09375224-d8bd-4c0c-a942-83c87516a72c
+dataCategory: Uncategorized
+summarizeBy: none
+sourceColumn: Actual Delivery Date
+dataType: string
+sourceLineageTag: 0c2fa6fb-29fa-4804-916a-f9989b45d64b
+dataCategory: Uncategorized
+summarizeBy: none
+sourceColumn: Carrier Name
+dataType: dateTime
+sourceLineageTag: 73b18791-ca8a-4f1f-94ae-e5a70372b7df
+dataCategory: Uncategorized
+summarizeBy: none
+sourceColumn: Delivery Date
+dataType: double
+sourceLineageTag: a344b6c1-2ff9-42b7-9897-18953bf6c886
+dataCategory: Uncategorized
+summarizeBy: none
+sourceColumn: Line Gross Weight
+dataType: double
+sourceLineageTag: d701a809-0eb4-4f73-a3cc-52f8f73cb62c
+dataCategory: Uncategorized
+summarizeBy: none
+sourceCo\n// ...</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-initial-quantity">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Initial Quantity <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>EXTERNALMEASURE(&quot;Initial Quantity&quot;, DOUBLE, &quot;DirectQuery to AS - OTIF&quot;)
+sourceLineageTag: a9adf31d-1afb-45b9-8741-ffde64ac1acb
+dataCategory: Uncategorized</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-initial-final-qty-delta">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Initial-Final Qty Delta <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>EXTERNALMEASURE(&quot;Initial-Final Qty Delta&quot;, DOUBLE, &quot;DirectQuery to AS - OTIF&quot;)
+sourceLineageTag: 731b4a3f-6984-4486-a940-58ad3d86431c
+dataCategory: Uncategorized</code></pre></div>
+</div>
+<div class="measure-item" id="m-not-on-time-quantity">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Not On Time Quantity</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>EXTERNALMEASURE(&quot;Not On Time Quantity&quot;, INTEGER, &quot;DirectQuery to AS - OTIF&quot;)
+sourceLineageTag: 8592e0f4-0e15-421c-9cc9-73d775560815
+dataCategory: Uncategorized</code></pre></div>
+</div>
+<div class="measure-item" id="m-otif--">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">OTIF %</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0.0%;-#,0.0%;#,0.0%</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>EXTERNALMEASURE(&quot;OTIF %&quot;, DOUBLE, &quot;DirectQuery to AS - OTIF&quot;)
+sourceLineageTag: 28ad4628-674d-4b35-a3a6-717e4d12382e
+dataCategory: Uncategorized</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-otif-count">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">OTIF Count <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>EXTERNALMEASURE(&quot;OTIF Count&quot;, INTEGER, &quot;DirectQuery to AS - OTIF&quot;)
+sourceLineageTag: d01e69a0-5906-4d8e-9700-00bd60b56511
+dataCategory: Uncategorized</code></pre></div>
+</div>
+<div class="measure-item" id="m-otif-order-count">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">OTIF Order Count</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>EXTERNALMEASURE(&quot;Order Count&quot;, INTEGER, &quot;DirectQuery to AS - OTIF&quot;)
+sourceLineageTag: db0e9aaa-e8ba-4929-886f-1ddd8d852009
+dataCategory: Uncategorized</code></pre></div>
+</div>
+<div class="measure-item" id="m-on-time--">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">On Time %</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0.0%;-#,0.0%;#,0.0%</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>EXTERNALMEASURE(&quot;On Time %&quot;, DOUBLE, &quot;DirectQuery to AS - OTIF&quot;)
+sourceLineageTag: 474c84e9-8f45-4874-9fa5-569d0c77d879
+dataCategory: Uncategorized</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-on-time-quantity">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">On Time Quantity <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>EXTERNALMEASURE(&quot;On Time Quantity&quot;, INTEGER, &quot;DirectQuery to AS - OTIF&quot;)
+sourceLineageTag: c3200ef7-b770-4a4e-a434-bba5884ad71a
+dataCategory: Uncategorized</code></pre></div>
+</div>
+<div class="measure-item" id="m-orders-in-full">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Orders In Full</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>EXTERNALMEASURE(&quot;Orders In Full&quot;, INTEGER, &quot;DirectQuery to AS - OTIF&quot;)
+sourceLineageTag: 695bfb67-27cb-431d-bce1-10a69963a3fa
+dataCategory: Uncategorized</code></pre></div>
+</div>
+<div class="measure-item" id="m-orders-not-in-full">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Orders Not In Full</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>EXTERNALMEASURE(&quot;Orders Not In Full&quot;, INTEGER, &quot;DirectQuery to AS - OTIF&quot;)
+sourceLineageTag: 636fc8bb-301d-48ac-88a9-ce0dd31c6317
+dataCategory: Uncategorized</code></pre></div>
+</div>
+<div class="measure-item" id="m-short-quantity">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Short Quantity</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>EXTERNALMEASURE(&quot;Short Quantity&quot;, DOUBLE, &quot;DirectQuery to AS - OTIF&quot;)
+sourceLineageTag: 8271b4a9-b9e2-4bcb-9941-f1247ff00361
+dataCategory: Uncategorized</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-short-quantity-flag">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Short Quantity Flag <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">&quot;&quot;&quot;TRUE&quot;&quot;;&quot;&quot;TRUE&quot;&quot;;&quot;&quot;FALSE&quot;&quot;&quot;</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>EXTERNALMEASURE(&quot;Short Quantity Flag&quot;, BOOLEAN, &quot;DirectQuery to AS - OTIF&quot;)
+sourceLineageTag: 815f2bc2-1527-48b5-9e7e-7448ef78318f
+dataCategory: Uncategorized</code></pre></div>
+</div>
+<div class="measure-item" id="m-substitute-quantity">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Substitute Quantity</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>EXTERNALMEASURE(&quot;Substitute Quantity&quot;, DOUBLE, &quot;DirectQuery to AS - OTIF&quot;)
+sourceLineageTag: ee8660a8-e149-420c-b1d7-828aa8b90d0a
+dataCategory: Uncategorized</code></pre></div>
+</div>
+<div class="measure-item" id="m-total-line-gross-weight">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Total Line Gross Weight</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0.0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>EXTERNALMEASURE(&quot;Total Line Gross Weight&quot;, DOUBLE, &quot;DirectQuery to AS - OTIF&quot;)
+sourceLineageTag: df053b26-a70c-4361-ba67-2a9e23f9e087
+dataCategory: Uncategorized</code></pre></div>
+</div>
+<div class="measure-item" id="m-total-ordered-quantity">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Total Ordered Quantity</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>EXTERNALMEASURE(&quot;Total Ordered Quantity&quot;, DOUBLE, &quot;DirectQuery to AS - OTIF&quot;)
+sourceLineageTag: b0bf283c-9fb1-450d-b19f-ce8315eadc46
+dataCategory: Uncategorized</code></pre></div>
+</div>
+<div class="measure-item m-hidden" id="m-total-sales-quantity-2">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Total Sales Quantity 2 <span class="hidden-tag">hidden</span></span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>EXTERNALMEASURE(&quot;Total Sales Quantity&quot;, DOUBLE, &quot;DirectQuery to AS - OTIF&quot;)
+sourceLineageTag: e38aa958-ac75-4666-9cf3-2b87cb7ace7a
+dataCategory: Uncategorized</code></pre></div>
+</div>
+<div class="measure-item" id="m-total-shipped-quantity">
+  <div class="measure-header" onclick="toggleCard(this)">
+    <span class="measure-name">Total Shipped Quantity</span>
+    <span class="m-meta"><span class="complexity complexity-simple">simple</span><span class="m-format">#,0</span></span>
+    <span class="toggle-icon">+</span>
+  </div>
+  <div class="measure-body"><pre class="dax-block"><code>EXTERNALMEASURE(&quot;Total Shipped Quantity&quot;, DOUBLE, &quot;DirectQuery to AS - OTIF&quot;)
+sourceLineageTag: 15c30427-5e3a-42c8-8d00-946ff7cabd24
+dataCategory: Uncategorized</code></pre></div>
+</div>
+</div>
+
+    </div>
+  </div>
+
+  <div class="section" id="relationships">
+    <div class="section-header">
+      <h2>Relationships</h2>
+      <a class="section-anchor" href="#relationships">#relationships</a>
+    </div>
+    <table class="rel-table">
+      <thead><tr><th>From table</th><th>From column</th><th></th><th>To table</th><th>To column</th><th>Active</th></tr></thead>
+      <tbody>
+<tr class=""><td>Sales</td><td class="rel-col">Accounting Date</td><td class="rel-arrow">→</td><td>Dates</td><td class="rel-col">Date</td><td class="rel-active">✓</td></tr>
+<tr class=""><td>Sales</td><td class="rel-col">Product Number</td><td class="rel-arrow">→</td><td>Items</td><td class="rel-col">Product Number</td><td class="rel-active">✓</td></tr>
+<tr class=""><td>Sales</td><td class="rel-col">Warehouse ID</td><td class="rel-arrow">→</td><td>Locations</td><td class="rel-col">Warehouse ID</td><td class="rel-active">✓</td></tr>
+<tr class=""><td>Sales</td><td class="rel-col">Order Date</td><td class="rel-arrow">→</td><td>Dates-Entry</td><td class="rel-col">Entry_Date</td><td class="rel-active">✓</td></tr>
+<tr class=""><td>Budget</td><td class="rel-col">Company Customer</td><td class="rel-arrow">→</td><td>Customers</td><td class="rel-col">Company Customer</td><td class="rel-active">✓</td></tr>
+<tr class=""><td>Sales</td><td class="rel-col">Company Customer</td><td class="rel-arrow">→</td><td>Customers</td><td class="rel-col">Company Customer</td><td class="rel-active">✓</td></tr>
+<tr class="rel-inactive"><td>Sales</td><td class="rel-col">Order Date</td><td class="rel-arrow">→</td><td>Dates</td><td class="rel-col">Date</td><td class="rel-active">✗</td></tr>
+<tr class=""><td>Sales</td><td class="rel-col">Shipment Date</td><td class="rel-arrow">→</td><td>Dates-Shipment</td><td class="rel-col">Shipment Date</td><td class="rel-active">✓</td></tr>
+<tr class=""><td>Sales</td><td class="rel-col">Requested Delivery Date</td><td class="rel-arrow">→</td><td>Dates-Requested Delivery</td><td class="rel-col">Requested Delivery Date</td><td class="rel-active">✓</td></tr>
+<tr class=""><td>Budget</td><td class="rel-col">Customer State</td><td class="rel-arrow">→</td><td>Sales Zones</td><td class="rel-col">Customer State</td><td class="rel-active">✓</td></tr>
+<tr class=""><td>Sales</td><td class="rel-col">Customer State</td><td class="rel-arrow">→</td><td>Sales Zones</td><td class="rel-col">Customer State</td><td class="rel-active">✓</td></tr>
+<tr class=""><td>Dates</td><td class="rel-col">Month Start</td><td class="rel-arrow">↔</td><td>Month Start Bridge</td><td class="rel-col">Month Start</td><td class="rel-active">✓</td></tr>
+<tr class=""><td>Budget</td><td class="rel-col">Date</td><td class="rel-arrow">→</td><td>Month Start Bridge</td><td class="rel-col">Month Start</td><td class="rel-active">✓</td></tr>
+<tr class=""><td>OTIF</td><td class="rel-col">Accounting Date</td><td class="rel-arrow">→</td><td>Dates</td><td class="rel-col">Date</td><td class="rel-active">✓</td></tr>
+<tr class=""><td>OTIF</td><td class="rel-col">Product Number</td><td class="rel-arrow">→</td><td>Items</td><td class="rel-col">Product Number</td><td class="rel-active">✓</td></tr>
+<tr class=""><td>OTIF</td><td class="rel-col">Sales Order Number</td><td class="rel-arrow">→</td><td>Sales Order Bridge</td><td class="rel-col">Order Number</td><td class="rel-active">✓</td></tr>
+<tr class=""><td>Sales</td><td class="rel-col">Order Number</td><td class="rel-arrow">→</td><td>Sales Order Bridge</td><td class="rel-col">Order Number</td><td class="rel-active">✓</td></tr>
+<tr class=""><td>OTIF</td><td class="rel-col">Warehouse ID</td><td class="rel-arrow">→</td><td>Locations</td><td class="rel-col">Warehouse ID</td><td class="rel-active">✓</td></tr>
+<tr class=""><td>OTIF</td><td class="rel-col">Customer State</td><td class="rel-arrow">→</td><td>Sales Zones</td><td class="rel-col">Customer State</td><td class="rel-active">✓</td></tr>
+<tr class=""><td>OTIF</td><td class="rel-col">Company Customer</td><td class="rel-arrow">→</td><td>Customers</td><td class="rel-col">Company Customer</td><td class="rel-active">✓</td></tr>
+<tr class=""><td>Sales</td><td class="rel-col">Customer Location Key</td><td class="rel-arrow">→</td><td>Ship To Address</td><td class="rel-col">Customer Location Key</td><td class="rel-active">✓</td></tr>
+
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section" id="architecture">
+    <div class="section-header">
+      <h2>Architecture Notes</h2>
+      <a class="section-anchor" href="#architecture">#architecture</a>
+    </div>
+
+    <div class="arch-block">
+      <h3>Dual fact tables</h3>
+      <p><code>Sales</code> and <code>OTIF</code> are independent fact tables sharing dimension tables (Customers, Items, Locations, Sales Zones). They are linked via <code>Sales Order Bridge</code>, enabling cross-table analysis by order number.</p>
+    </div>
+
+    <div class="arch-block">
+      <h3>Multiple date tables</h3>
+      <p>Four date dimensions support different date types on sales orders:</p>
+      <table class="arch-table">
+        <thead><tr><th>Table</th><th>Linked to</th><th>Via column</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Dates</td><td>Sales</td><td>Accounting Date (active)</td><td>Primary date table</td></tr>
+          <tr><td>Dates</td><td>Sales</td><td>Order Date (inactive)</td><td>Use USERELATIONSHIP() to activate</td></tr>
+          <tr><td>Dates-Entry</td><td>Sales</td><td>Order Date</td><td>Order entry analysis</td></tr>
+          <tr><td>Dates-Shipment</td><td>Sales</td><td>Shipment Date</td><td>Shipment date analysis</td></tr>
+          <tr><td>Dates-Requested Delivery</td><td>Sales</td><td>Requested Delivery Date</td><td>Delivery analysis</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="arch-block">
+      <h3>Budget bridge</h3>
+      <p><code>Month Start Bridge</code> connects <code>Dates</code> to <code>Budget</code> using a bidirectional filter on <code>Month Start</code>. This is required because Budget stores monthly-level data while Dates is a daily grain table.</p>
+    </div>
+
+    <div class="arch-block">
+      <h3>Measure toggle pattern</h3>
+      <p><code>Measure Selector</code> is a disconnected slicer table with options: Case Qty, 12-Pk Equivalent, Revenue. Most top-level measures use <code>SWITCH([Selected Measure], ...)</code> to return the appropriate value, allowing one visual to serve all three KPI types.</p>
+    </div>
+
+    <div class="arch-block">
+      <h3>PST timezone handling</h3>
+      <p>The <code>PST_Today</code> measure computes today in Pacific Standard Time to avoid UTC offset issues on Fabric cloud refresh:</p>
+      <div class="arch-pre">DATE(YEAR(UTCNOW() - 8/24), MONTH(UTCNOW() - 8/24), DAY(UTCNOW() - 8/24))</div>
+    </div>
+
+    <div class="arch-block">
+      <h3>Refresh schedule</h3>
+      <p>The model refreshes hourly between 5 AM and 8 PM PST, as noted in the <code>Refresh Schedule:</code> utility measure.</p>
+    </div>
+  </div>
+</main>
+</div>
+
+<footer>ERP Sales Semantic Model Documentation &nbsp;·&nbsp; Generated 2026-05-26 &nbsp;·&nbsp; TalkingRain Beverage Company</footer>
+
+<script>
+function toggleCard(header) {
+  const body = header.nextElementSibling;
+  const icon = header.querySelector('.toggle-icon');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  icon.classList.toggle('open', !isOpen);
+  icon.textContent = isOpen ? '+' : '×';
+}
+
+function filterTables(q) {
+  const lower = q.toLowerCase();
+  document.querySelectorAll('.table-card').forEach(card => {
+    const name = card.querySelector('.table-name').textContent.toLowerCase();
+    card.style.display = !q || name.includes(lower) ? '' : 'none';
+  });
+  document.querySelectorAll('.cat-label').forEach(label => {
+    const next = label.nextElementSibling;
+    if (!next) return;
+    let anyVisible = false;
+    let el = label.nextElementSibling;
+    while (el && el.classList.contains('table-card')) {
+      if (el.style.display !== 'none') anyVisible = true;
+      el = el.nextElementSibling;
+    }
+    label.style.display = anyVisible ? '' : 'none';
+  });
+}
+
+function filterMeasures(q) {
+  const lower = q.toLowerCase();
+  document.querySelectorAll('.measure-item').forEach(item => {
+    const name = item.querySelector('.measure-name').textContent.toLowerCase();
+    item.style.display = !q || name.includes(lower) ? '' : 'none';
+  });
+  document.querySelectorAll('.folder-section').forEach(section => {
+    const anyVisible = [...section.querySelectorAll('.measure-item')].some(i => i.style.display !== 'none');
+    section.style.display = anyVisible ? '' : 'none';
+  });
+}
+
+// Highlight active nav link on scroll
+const sections = ['overview','tables','measures','relationships','architecture'];
+const navLinks = document.querySelectorAll('.nav-link');
+window.addEventListener('scroll', () => {
+  let current = 'overview';
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && window.scrollY >= el.offsetTop - 120) current = id;
+  });
+  navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + current));
+});
+</script>
+</body>
+</html>
